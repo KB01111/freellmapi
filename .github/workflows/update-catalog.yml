@@ -59,6 +59,28 @@ jobs:
           node-version: 22
           cache: npm
 
+      # Presence-only check (never prints the secret). Before the maintainer
+      # has configured CATALOG_SIGNING_PRIVATE_KEY, a push touching
+      # overrides.json (e.g. the very first branch push) would otherwise fail
+      # red at the Sign step. On push events we therefore skip sign/commit/
+      # deploy with a warning; scheduled and manual runs still fail loudly
+      # when the secret is missing so a misconfigured cron cannot go stale
+      # silently. The test step below always runs (it uses a temp keypair).
+      - name: Check signing secret (presence only)
+        id: signing
+        env:
+          CATALOG_SIGNING_PRIVATE_KEY: ${{ secrets.CATALOG_SIGNING_PRIVATE_KEY }}
+        run: |
+          if [ -n "$CATALOG_SIGNING_PRIVATE_KEY" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Warn when signing is skipped (push without secret)
+        if: steps.signing.outputs.present != 'true' && github.event_name == 'push'
+        run: echo "::warning::CATALOG_SIGNING_PRIVATE_KEY is not set; skipping sign/commit-back/deploy for this push-triggered run. Set the secret (see DEPLOY_OMNIROUTE.md) — scheduled/manual runs fail loudly without it."
+
       - name: Discover live provider models
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
@@ -79,6 +101,7 @@ jobs:
         run: node catalog/scripts/merge-and-validate.mjs
 
       - name: Sign catalog
+        if: steps.signing.outputs.present == 'true' || github.event_name != 'push'
         env:
           CATALOG_SIGNING_PRIVATE_KEY: ${{ secrets.CATALOG_SIGNING_PRIVATE_KEY }}
         run: node catalog/scripts/sign-catalog.mjs
@@ -91,6 +114,7 @@ jobs:
       # trigger only fires on overrides.json anyway). The rebase-retry loop
       # absorbs a human push landing mid-run; never force-push.
       - name: Commit back updated baseline
+        if: steps.signing.outputs.present == 'true' || github.event_name != 'push'
         run: |
           if git diff --quiet -- catalog/baseline.json; then
             echo "Baseline unchanged; nothing to commit."
@@ -112,6 +136,7 @@ jobs:
           exit 1
 
       - name: Deploy catalog to Cloudflare Pages
+        if: steps.signing.outputs.present == 'true' || github.event_name != 'push'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
