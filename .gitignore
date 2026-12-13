@@ -28,3 +28,10 @@ monetization/
 
 # Personal Claude Code settings (see CONTRIBUTING.md)
 .claude/settings.local.json
+
+# OmniRoute add-on deployment (see DEPLOY_OMNIROUTE.md) — real secrets and
+# catalog signing material, never committed. (Root /dist/ for the Pages
+# deploy is already covered by the `dist/` rule above.)
+.env.addon
+catalog/signing-private.pem
+catalog/discovered.json

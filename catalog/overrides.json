@@ -1,0 +1,46 @@
+{
+  "_comment": "Human-editable catalog overrides. Keys are \"platform/modelId\" (platform is everything before the first slash; the rest — slashes included — is the modelId, e.g. \"openrouter/google/gemma-4-31b-it:free\"). Merge precedence is baseline < discovered < overrides; the `limits` object merges per-field, every other field replaces shallowly. Set \"_remove\": true on an entry to drop that model from the published catalog. Entries that match no baseline/discovered model are ignored with a warning. The entries below restate current baseline values for well-known free models as worked examples — edit freely; a content change bumps the catalog version on the next pipeline run.",
+  "groq/llama-3.1-8b-instant": {
+    "limits": {
+      "rpm": 30,
+      "rpd": 14400,
+      "tpm": 6000,
+      "tpd": 500000
+    },
+    "supportsTools": true,
+    "supportsVision": false
+  },
+  "google/gemini-2.5-flash": {
+    "limits": {
+      "rpm": 10,
+      "rpd": 20,
+      "tpm": 250000,
+      "tpd": null
+    },
+    "supportsTools": true,
+    "supportsVision": true
+  },
+  "openrouter/google/gemma-4-31b-it:free": {
+    "limits": {
+      "rpm": 20,
+      "rpd": 200,
+      "tpm": null,
+      "tpd": null
+    }
+  },
+  "mistral/mistral-small-latest": {
+    "limits": {
+      "rpm": 2,
+      "tpm": 500000
+    },
+    "supportsTools": true
+  },
+  "nvidia/meta/llama-3.3-70b-instruct": {
+    "limits": {
+      "rpm": 40,
+      "rpd": null,
+      "tpm": null,
+      "tpd": null
+    }
+  }
+}

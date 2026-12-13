@@ -30,12 +30,12 @@ const MEDIA_MODALITIES = new Set(['image', 'audio']);
  * catalog-sync — keeps the local model catalog in step with the published one.
  *
  * Twice a day (and on demand) the server pulls the signed catalog from the
- * catalog service. A valid Premium license key (Bearer) gets the live tier,
- * refreshed every 2-3 days; everyone else gets the monthly snapshot — so free
- * installs still self-heal, just on a slower cadence. The response is verified
- * against a pinned Ed25519 public key over the exact bytes received; anything
- * unsigned or tampered with is discarded, which means a compromised CDN or
- * MITM cannot inject models or quirks into the router.
+ * catalog service. This fork serves its own live catalog from Cloudflare
+ * Pages (see DEFAULT_BASE_URL below) — no license key needed or sent — while
+ * keeping the upstream-compatible fetch/verify/apply behavior. The response
+ * is verified against a pinned Ed25519 public key over the exact bytes
+ * received; anything unsigned or tampered with is discarded, which means a
+ * compromised CDN or MITM cannot inject models or quirks into the router.
  *
  * The bundled migrations remain the baseline: a fetched catalog is applied
  * only when it is NEWER than what the binary shipped with (MIN_CATALOG_VERSION
@@ -43,13 +43,15 @@ const MEDIA_MODALITIES = new Set(['image', 'audio']);
  * app version added via migrations.
  */
 
-const DEFAULT_BASE_URL = 'https://api.freellmapi.co';
+const DEFAULT_BASE_URL = 'https://freellmapi-catalog.pages.dev';
 
-// The Ed25519 public key the production catalog is signed with. The private
-// half was generated on the catalog host and has never left it. Self-hosters
-// running their own catalog server can override both via env.
+// The Ed25519 public key this fork's catalog is signed with. The private
+// half lives only in catalog/signing-private.pem on the signing host and
+// must never be committed. Self-hosters running their own catalog server
+// can override both the base URL and this key via env
+// (CATALOG_BASE_URL / CATALOG_PUBKEY).
 const PINNED_CATALOG_PUBKEY = `-----BEGIN PUBLIC KEY-----
-MCowBQYDK2VwAyEAq9yv4+3EeyMHKsfVYBhkcz1lYgIXSUeHNnN6tNgYX3k=
+MCowBQYDK2VwAyEAX8b6EY0h0BaWQG/WH5x3ZCbbUo2UJeTgq5uojQJ/kgE=
 -----END PUBLIC KEY-----
 `;
 
@@ -86,9 +88,9 @@ let fallbackFetch: FetchLike | null = null;
  * Register a second network stack for calls to the catalog service. The
  * desktop app passes Electron's net.fetch (Chromium: the OS certificate
  * verifier and system proxy, same as a browser). On some Windows PCs Node's
- * fetch could not complete the TLS handshake to api.freellmapi.co, so license
- * activation always showed "HTTP 502" while the same URL opened fine in a
- * browser. Server and Docker installs never set this.
+ * fetch could not complete the TLS handshake to the catalog host, so sync
+ * always showed "HTTP 502" while the same URL opened fine in a browser.
+ * Server and Docker installs never set this.
  */
 export function setCatalogFallbackFetch(fn: FetchLike | null): void {
   fallbackFetch = fn;
@@ -1161,21 +1163,19 @@ function applyCatalogInner(db: Db, catalog: Catalog): NonNullable<SyncResult['co
 
 /**
  * Fetch the catalog, verify its signature, and apply it if it moves us forward.
- * `force` skips the `since` short-circuit — used right after a license key is
- * added or removed, where the tier can change without the version changing.
+ * `force` skips the `since` short-circuit — used by the manual
+ * POST /api/premium/sync "check for updates now" path. This fork's catalog
+ * endpoint is public, so no license credential is attached to the request.
  */
 export async function syncCatalog(force = false): Promise<SyncResult> {
   const db = getDb();
-  const key = getSetting(SETTING_LICENSE_KEY);
   const applied = getSetting(SETTING_APPLIED_VERSION);
 
   try {
-    const headers: Record<string, string> = {};
-    if (key) headers.Authorization = `Bearer ${key}`;
     const url = new URL(`${catalogBaseUrl()}/v1/latest`);
     if (applied && !force) url.searchParams.set('since', applied);
 
-    const res = await catalogFetch(url, { headers, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+    const res = await catalogFetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
 
     if (res.status === 304) {
       setSetting(SETTING_LAST_SYNC_MS, String(Date.now()));
@@ -1260,8 +1260,8 @@ export interface LicenseActivation {
 /**
  * Validate a key with the license service. Returns null when the service is
  * unreachable — distinguishable from a rejected key, so a transient outage can
- * be warned about instead of reported as a bad key. Shared by the dashboard's
- * POST /api/premium/key and declarative `license` config.
+ * be warned about instead of reported as a bad key. Kept exported for
+ * declarative `license` config, which still calls it.
  */
 export async function validateLicenseKey(key: string, timeoutMs = FETCH_TIMEOUT_MS): Promise<LicenseActivation | null> {
   try {
@@ -1389,18 +1389,36 @@ let cancelBootTimer: (() => void) | null = null;
 let cancelInterval: (() => void) | null = null;
 let cancelRetryTimer: (() => void) | null = null;
 
+/**
+ * Drop legacy upstream license credentials stored by older builds. This
+ * fork's catalog needs no key, so there is nothing to refresh or send;
+ * clearing once at scheduler start removes the leftover secret from the
+ * settings table. Guarded so a not-yet-initialized DB (some embedders/tests)
+ * cannot break startup — the no-header/no-refresh behavior above applies
+ * regardless.
+ */
+function clearLegacyLicenseCredentials(): void {
+  try {
+    if (getSetting(SETTING_LICENSE_KEY) !== undefined || getSetting(SETTING_LICENSE_STATUS) !== undefined) {
+      getDb().prepare('DELETE FROM settings WHERE key IN (?, ?)').run(SETTING_LICENSE_KEY, SETTING_LICENSE_STATUS);
+    }
+  } catch {
+    // DB not ready yet; stored credentials are simply never sent.
+  }
+}
+
 export function startCatalogSync(scheduler: Scheduler): void {
   if (cancelInterval) return;
   if (process.env.CATALOG_SYNC_DISABLED === '1') {
     console.log('[catalog-sync] disabled via CATALOG_SYNC_DISABLED=1');
     return;
   }
+  clearLegacyLicenseCredentials();
   reapplyCachedCatalog();
   let failures = 0;
   const run = async () => {
     cancelRetryTimer?.();
     cancelRetryTimer = null;
-    void refreshLicenseStatus();
     const result = await syncCatalog();
     if (result.ok) {
       failures = 0;
