@@ -101,10 +101,11 @@ function mapGoogle(item) {
   return mapped;
 }
 
-// Groq lists transcription, speech synthesis and prompt classifiers alongside
-// chat models, without a modality field on the model-list entries.
+// Groq lists transcription, speech synthesis and prompt-classifier /
+// moderation models (llama-prompt-guard-*, llama-guard-*) alongside chat
+// models, without a modality field on the model-list entries.
 export function isNonChatGroqModel(modelId) {
-  return /(?:^|\/)(?:whisper-|distil-whisper-|orpheus-|playai-tts|llama-prompt-guard-)/i.test(modelId);
+  return /(?:^|\/)(?:whisper-|distil-whisper-|orpheus-|playai-tts|llama-(?:prompt-)?guard-)/i.test(modelId);
 }
 
 async function fetchJson(url, headers, signal = AbortSignal.timeout(TIMEOUT_MS)) {

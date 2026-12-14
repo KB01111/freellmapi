@@ -200,7 +200,7 @@ test('discovery merges Google pages, refreshes context limits and keeps Groq cha
       }
       if (url.hostname === 'api.groq.com') return Response.json({
         data: ['groq/compound-mini', 'whisper-large-v3', 'canopylabs/orpheus-v1-english',
-          'meta-llama/llama-prompt-guard-2-86m'].map(id => ({ id })),
+          'meta-llama/llama-prompt-guard-2-86m', 'meta-llama/llama-guard-4-12b'].map(id => ({ id })),
       });
       if (url.hostname === 'openrouter.ai') return Response.json({ data: [] });
       throw new Error('Unexpected provider request');

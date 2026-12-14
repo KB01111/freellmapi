@@ -181,10 +181,15 @@ In OmniRoute, add a custom **OpenAI-compatible** provider:
   the successful response. Increase the outer timeout for longer chains,
   providers with higher timeouts, or longer responses. Exception: this
   150000 ms budget does not cover a chain containing Cloudflare's
-  `@cf/zai-org/glm-4.7-flash`, whose per-attempt floor is 200s in code — a
-  150s deadline will abort it mid-flight. If the chain includes that model,
-  set OmniRoute's deadline above the sum of per-attempt floors (including
-  200s for that model) plus the successful response time.
+  `@cf/zai-org/glm-4.7-flash`, whose 200s per-wait floor applies twice on a
+  streaming attempt: once to the header wait and again to the first body
+  read (the first-byte grace reuses the same per-model timeout). A GLM
+  attempt can therefore sit ~400s before its first token while staying
+  within its per-wait limits — a 210s OmniRoute deadline aborts it
+  mid-flight. If the chain includes that model, set OmniRoute's deadline
+  above the sum of per-attempt streaming budgets (up to ~400s per GLM
+  attempt: 200s headers + 200s first byte) plus the successful response
+  time.
 
 <!-- /coderabbit-ai-generated:v1 -->
 - **Retries:** 0–1 (retries belong to the add-on's chains, not OmniRoute re-rolls).
