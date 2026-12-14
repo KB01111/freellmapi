@@ -6,7 +6,9 @@ name: Update free-tier catalog
 # a human edits catalog/overrides.json.
 #
 # Ordering invariant: discover -> merge/validate -> sign -> verify-pinned -> test -> commit-back
-# -> deploy. Commit-back happens BEFORE deploy but only after the test step
+# -> re-verify -> deploy, with a re-verify after commit-back/rebase so a pinned-key change
+# landed by the rebase cannot publish a dist/ signed with the old key. Commit-back happens
+# BEFORE deploy but only after the test step
 # has passed, and the deploy step runs only if commit-back succeeded — so the
 # committed baseline always describes a catalog that verified locally
 # (merge validation + signature round-trip). We never commit-back a catalog
@@ -147,6 +149,10 @@ jobs:
           done
           echo "Failed to push baseline after 3 attempts."
           exit 1
+
+      - name: Re-verify catalog signature against final pinned key (post-rebase)
+        if: steps.signing.outputs.present == 'true' || github.event_name != 'push'
+        run: node catalog/scripts/verify-catalog.mjs
 
       - name: Deploy catalog to Cloudflare Pages
         if: steps.signing.outputs.present == 'true' || github.event_name != 'push'

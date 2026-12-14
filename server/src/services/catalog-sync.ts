@@ -59,6 +59,25 @@ MCowBQYDK2VwAyEAX8b6EY0h0BaWQG/WH5x3ZCbbUo2UJeTgq5uojQJ/kgE=
 // migration lands, so the bundled DB is always the floor.
 export const MIN_CATALOG_VERSION = '2026.06.07';
 
+/**
+ * Numeric dot-separated version comparison, mirroring the publisher's
+ * compareVersions (catalog/scripts/merge-and-validate.mjs). String compare
+ * is wrong here: the publisher's incrementVersion rejoins components
+ * unpadded, so e.g. '2027.1.2' is older than '2027.01.03' numerically but
+ * greater lexicographically. Missing components count as 0, non-numeric
+ * components parse as 0.
+ */
+export function compareCatalogVersions(a: string, b: string): number {
+  const pa = String(a).split('.').map((n) => Number.parseInt(n, 10) || 0);
+  const pb = String(b).split('.').map((n) => Number.parseInt(n, 10) || 0);
+  const len = Math.max(pa.length, pb.length);
+  for (let i = 0; i < len; i++) {
+    if ((pa[i] ?? 0) < (pb[i] ?? 0)) return -1;
+    if ((pa[i] ?? 0) > (pb[i] ?? 0)) return 1;
+  }
+  return 0;
+}
+
 const SYNC_INTERVAL_MS = 12 * 60 * 60 * 1000; // twice daily
 const BOOT_DELAY_MS = 10 * 1000; // let the server settle before first sync
 const NETWORK_RETRY_DELAY_MS = 1000;
@@ -1211,7 +1230,7 @@ async function syncCatalogOnce(force = false): Promise<SyncResult> {
       console.warn(`[keyless] could not enable no-key providers: ${(err as Error).message}`);
     }
 
-    if (catalog.version < MIN_CATALOG_VERSION) {
+    if (compareCatalogVersions(catalog.version, MIN_CATALOG_VERSION) < 0) {
       // Older than the bundled baseline (e.g. monthly snapshot lagging a fresh
       // app release) — applying it would roll back migrations. Wait it out.
       setSetting(SETTING_LAST_SYNC_MS, String(Date.now()));
@@ -1223,16 +1242,19 @@ async function syncCatalogOnce(force = false): Promise<SyncResult> {
     // already applied by the time this one runs, but a boot re-apply or a
     // concurrent applier could have moved us forward during the fetch) may
     // have applied a NEWER catalog while this fetch was in flight. Never let
-    // an older signed catalog overwrite a newer applied one — same string
+    // an older signed catalog overwrite a newer applied one — same numeric
     // compare as the MIN_CATALOG_VERSION floor above.
     const currentApplied = getSetting(SETTING_APPLIED_VERSION);
-    if (currentApplied && catalog.version < currentApplied) {
+    if (currentApplied && compareCatalogVersions(catalog.version, currentApplied) < 0) {
       setSetting(SETTING_LAST_SYNC_MS, String(Date.now()));
       setSetting(SETTING_LAST_ERROR, '');
       return { ok: true, action: 'skipped_older', version: catalog.version, tier: catalog.tier };
     }
 
-    const sameAsApplied = currentApplied === catalog.version && getSetting(SETTING_APPLIED_TIER) === catalog.tier;
+    const sameAsApplied =
+      !!currentApplied &&
+      compareCatalogVersions(currentApplied, catalog.version) === 0 &&
+      getSetting(SETTING_APPLIED_TIER) === catalog.tier;
     if (!sameAsApplied) {
       const counts = applyCatalog(db, catalog);
       setSetting(SETTING_APPLIED_VERSION, catalog.version);
@@ -1414,7 +1436,7 @@ export function reapplyCachedCatalog(): { reapplied: boolean; version?: string }
       return { reapplied: false };
     }
     const parsed: unknown = JSON.parse(raw);
-    if (!isCatalog(parsed) || parsed.version < MIN_CATALOG_VERSION) return { reapplied: false };
+    if (!isCatalog(parsed) || compareCatalogVersions(parsed.version, MIN_CATALOG_VERSION) < 0) return { reapplied: false };
     applyCatalog(getDb(), parsed);
     console.log(`[catalog-sync] re-applied cached ${parsed.tier} v${parsed.version} after boot`);
     return { reapplied: true, version: parsed.version };
@@ -1448,11 +1470,15 @@ function clearLegacyLicenseCredentials(): void {
 
 export function startCatalogSync(scheduler: Scheduler): void {
   if (cancelInterval) return;
+  // Legacy credential cleanup runs even when sync is disabled: the leftover
+  // secret should not linger in the settings table just because the
+  // kill-switch is on. The cached re-apply below stays behind the disabled
+  // return — CATALOG_SYNC_DISABLED=1 still means no sync activity at all.
+  clearLegacyLicenseCredentials();
   if (process.env.CATALOG_SYNC_DISABLED === '1') {
     console.log('[catalog-sync] disabled via CATALOG_SYNC_DISABLED=1');
     return;
   }
-  clearLegacyLicenseCredentials();
   reapplyCachedCatalog();
   let failures = 0;
   const run = async () => {

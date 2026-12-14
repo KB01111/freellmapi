@@ -1031,4 +1031,53 @@ describe('syncCatalog concurrency', () => {
     expect(result).toMatchObject({ ok: true, action: 'skipped_older', version: fetched.version });
     expect(getSetting('catalog_applied_version')).toBe('2099.06.06');
   });
+
+  // The publisher's incrementVersion rejoins components unpadded, so a
+  // fetched version can mix paddings with the applied one ('2027.1.2' vs
+  // '2027.01.03'). String compare would call the former newer; numeric
+  // compare correctly calls it older (2 < 3 in the last component).
+  it('skips a numerically older catalog with mixed padding (2027.1.2 < applied 2027.01.03)', async () => {
+    const privateKey = testKeypair();
+    const fetched = catalogAt('2027.1.2');
+    setSetting('catalog_applied_version', '2027.01.03');
+    setSetting('catalog_applied_tier', 'live');
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => signedResponse(fetched, privateKey));
+
+    const result = await syncCatalog(true);
+    expect(result).toMatchObject({ ok: true, action: 'skipped_older', version: fetched.version });
+    expect(getSetting('catalog_applied_version')).toBe('2027.01.03');
+  });
+
+  it('applies a genuinely newer catalog with mixed padding (2027.01.03 > applied 2027.1.2)', async () => {
+    const privateKey = testKeypair();
+    const fetched = catalogAt('2027.01.03');
+    setSetting('catalog_applied_version', '2027.1.2');
+    setSetting('catalog_applied_tier', 'live');
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => signedResponse(fetched, privateKey));
+
+    const result = await syncCatalog(true);
+    expect(result).toMatchObject({ ok: true, action: 'applied', version: fetched.version });
+    expect(getSetting('catalog_applied_version')).toBe('2027.01.03');
+  });
+
+  it('skips a fetched catalog numerically below the MIN_CATALOG_VERSION floor (2026.6.6 < 2026.06.07)', async () => {
+    const privateKey = testKeypair();
+    const fetched = catalogAt('2026.6.6');
+    // No applied version: only the floor check can skip this one.
+    getDb().prepare("DELETE FROM settings WHERE key IN ('catalog_applied_version', 'catalog_applied_tier')").run();
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => signedResponse(fetched, privateKey));
+
+    const result = await syncCatalog(true);
+    expect(result).toMatchObject({ ok: true, action: 'skipped_older', version: fetched.version });
+    expect(getSetting('catalog_applied_version')).toBeUndefined();
+  });
+
+  it('refuses a cached catalog numerically below the floor with mixed padding (2026.6.6)', () => {
+    const catalog = catalogAt('2026.6.6');
+    setSetting('catalog_applied_json', JSON.stringify(catalog));
+    expect(reapplyCachedCatalog().reapplied).toBe(false);
+  });
 });

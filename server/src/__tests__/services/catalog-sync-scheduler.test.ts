@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
-import { initDb } from '../../db/index.js';
-import { startCatalogSync, stopCatalogSync } from '../../services/catalog-sync.js';
+import { initDb, getSetting, setSetting } from '../../db/index.js';
+import { startCatalogSync, stopCatalogSync, SETTING_LICENSE_KEY, SETTING_LICENSE_STATUS } from '../../services/catalog-sync.js';
 import type { Scheduler } from '../../lib/scheduler.js';
 
 function makeScheduler() {
@@ -56,6 +56,18 @@ describe('startCatalogSync / stopCatalogSync', () => {
     process.env.CATALOG_SYNC_DISABLED = '1';
     const { scheduler, every, after } = makeScheduler();
     startCatalogSync(scheduler);
+    expect(after).toHaveLength(0);
+    expect(every).toHaveLength(0);
+  });
+
+  it('clears legacy license credentials even when CATALOG_SYNC_DISABLED=1', () => {
+    setSetting(SETTING_LICENSE_KEY, 'legacy-license-key');
+    setSetting(SETTING_LICENSE_STATUS, JSON.stringify({ status: 'active' }));
+    process.env.CATALOG_SYNC_DISABLED = '1';
+    const { scheduler, every, after } = makeScheduler();
+    startCatalogSync(scheduler);
+    expect(getSetting(SETTING_LICENSE_KEY)).toBeUndefined();
+    expect(getSetting(SETTING_LICENSE_STATUS)).toBeUndefined();
     expect(after).toHaveLength(0);
     expect(every).toHaveLength(0);
   });
