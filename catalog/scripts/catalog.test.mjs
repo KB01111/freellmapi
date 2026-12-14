@@ -20,6 +20,7 @@ const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const MERGE = path.join(SCRIPT_DIR, 'merge-and-validate.mjs');
 const SIGN = path.join(SCRIPT_DIR, 'sign-catalog.mjs');
 const INIT_KEYS = path.join(SCRIPT_DIR, 'init-keys.mjs');
+const DISCOVER = path.join(SCRIPT_DIR, 'discover.mjs');
 const DATE = '2026.12.13';
 
 function model(platform, modelId, extra = {}) {
@@ -175,7 +176,61 @@ test('merge + sign + verify (mirrors catalog-sync)', (t) => {
   assert.equal(verify(tampered), false, 'tampered byte fails verification');
 });
 
-test('merge drops non-free (github) baseline rows; validation rejects bad types', (t) => {
+test('discovery merges Google pages, refreshes context limits and keeps Groq chat only', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'freellmapi-discover-test-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const mockFetch = `
+    let googlePages = 0;
+    globalThis.fetch = async (input) => {
+      const url = new URL(input);
+      if (url.hostname === 'generativelanguage.googleapis.com') {
+        const page = ++googlePages;
+        const token = url.searchParams.get('pageToken');
+        if (page === 1 && token === null) return Response.json({
+          nextPageToken: 'next/+',
+          models: [{ name: 'models/gemini-existing', inputTokenLimit: 32000, supportedGenerationMethods: ['generateContent'] }],
+        });
+        if (page === 2 && token === 'next/+') return Response.json({
+          models: [
+            { name: 'models/gemini-new', inputTokenLimit: 64000, supportedGenerationMethods: ['generateContent'] },
+            { name: 'models/embedding-test', inputTokenLimit: 2048, supportedGenerationMethods: ['embedContent'] },
+          ],
+        });
+      }
+      if (url.hostname === 'api.groq.com') return Response.json({
+        data: ['groq/compound-mini', 'whisper-large-v3', 'canopylabs/orpheus-v1-english',
+          'meta-llama/llama-prompt-guard-2-86m'].map(id => ({ id })),
+      });
+      if (url.hostname === 'openrouter.ai') return Response.json({ data: [] });
+      throw new Error('Unexpected provider request');
+    };
+  `;
+  const res = spawnSync(process.execPath, [
+    '--import', `data:text/javascript,${encodeURIComponent(mockFetch)}`,
+    DISCOVER, '--out', path.join(dir, 'discovered.json'),
+  ], { encoding: 'utf8', env: { GEMINI_API_KEY: 'test', GROQ_API_KEY: 'test' } });
+  assert.equal(res.status, 0, res.stderr);
+  const { models } = JSON.parse(fs.readFileSync(path.join(dir, 'discovered.json'), 'utf8'));
+  assert.deepEqual(models.map(m => [m.modelId, m.contextWindow]), [
+    ['gemini-existing', 32000], ['gemini-new', 64000], ['groq/compound-mini', undefined],
+  ]);
+  fs.writeFileSync(path.join(dir, 'baseline.json'), JSON.stringify({
+    version: '2026.01.01', models: [
+      model('google', 'gemini-existing'), model('google', 'gemini-baseline-2'),
+      model('google', 'gemini-baseline-3'), model('google', 'gemini-baseline-4'),
+      model('groq', 'whisper-large-v3'),
+    ],
+  }));
+  const merge = runMerge(dir);
+  assert.equal(merge.status, 0, merge.stderr);
+  const published = JSON.parse(fs.readFileSync(path.join(dir, 'dist', 'v1', 'latest'), 'utf8'));
+  const byId = new Map(published.models.map(m => [m.modelId, m]));
+  assert.equal(byId.get('gemini-existing').contextWindow, 32000);
+  assert.equal(byId.get('gemini-new').contextWindow, 64000);
+  assert.ok(!byId.has('whisper-large-v3'));
+});
+
+test('merge retains Cloudflare, drops GitHub and rejects bad field types', (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'freellmapi-catalog-test-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const baseline = {
@@ -183,7 +238,7 @@ test('merge drops non-free (github) baseline rows; validation rejects bad types'
     generatedAt: '2026-01-01T00:00:00.000Z',
     tier: 'live',
     // github was removed upstream (not in the Platform union): filtered out.
-    models: [model('groq', 'ok'), model('github', 'gpt-4o')],
+    models: [model('groq', 'ok'), model('github', 'gpt-4o'), model('cloudflare', '@cf/model')],
     quirks: [],
   };
   fs.writeFileSync(path.join(dir, 'baseline.json'), JSON.stringify(baseline));
@@ -191,7 +246,7 @@ test('merge drops non-free (github) baseline rows; validation rejects bad types'
   let res = runMerge(dir);
   assert.equal(res.status, 0, res.stderr);
   const published = JSON.parse(fs.readFileSync(path.join(dir, 'dist', 'v1', 'latest'), 'utf8'));
-  assert.deepEqual(published.models.map((m) => m.platform), ['groq']);
+  assert.deepEqual(published.models.map((m) => m.platform), ['cloudflare', 'groq']);
 
   // A type-breaking override must fail validation loudly (exit 1, no publish).
   fs.writeFileSync(path.join(dir, 'overrides.json'), JSON.stringify({ 'groq/ok': { displayName: 42 } }));

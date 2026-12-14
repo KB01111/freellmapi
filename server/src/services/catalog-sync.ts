@@ -1261,7 +1261,7 @@ export interface LicenseActivation {
  * Validate a key with the license service. Returns null when the service is
  * unreachable — distinguishable from a rejected key, so a transient outage can
  * be warned about instead of reported as a bad key. Kept exported for
- * declarative `license` config, which still calls it.
+ * compatibility; public catalog sync and declarative config do not call it.
  */
 export async function validateLicenseKey(key: string, timeoutMs = FETCH_TIMEOUT_MS): Promise<LicenseActivation | null> {
   try {

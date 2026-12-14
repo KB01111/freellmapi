@@ -4,6 +4,196 @@
   "tier": "live",
   "models": [
     {
+      "platform": "cloudflare",
+      "modelId": "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b",
+      "displayName": "DeepSeek R1 Distill Qwen 32B (CF)",
+      "intelligenceRank": 9,
+      "speedRank": 11,
+      "sizeLabel": "Medium",
+      "limits": {
+        "rpm": null,
+        "rpd": null,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~3-5M",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "cloudflare",
+      "modelId": "@cf/google/gemma-4-26b-a4b-it",
+      "displayName": "Gemma 4 26B-A4B it (CF)",
+      "intelligenceRank": 22,
+      "speedRank": 11,
+      "sizeLabel": "Large",
+      "limits": {
+        "rpm": null,
+        "rpd": null,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~10-20M",
+      "contextWindow": 262144,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": false
+    },
+    {
+      "platform": "cloudflare",
+      "modelId": "@cf/ibm-granite/granite-4.0-h-micro",
+      "displayName": "Granite 4.0 H Micro (CF)",
+      "intelligenceRank": 29,
+      "speedRank": 11,
+      "sizeLabel": "Small",
+      "limits": {
+        "rpm": null,
+        "rpd": null,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~5-10M",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": false
+    },
+    {
+      "platform": "cloudflare",
+      "modelId": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "displayName": "Llama 3.3 70B fp8-fast (CF)",
+      "intelligenceRank": 17,
+      "speedRank": 11,
+      "sizeLabel": "Medium",
+      "limits": {
+        "rpm": null,
+        "rpd": null,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~18-45M",
+      "contextWindow": 24000,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "cloudflare",
+      "modelId": "@cf/meta/llama-4-scout-17b-16e-instruct",
+      "displayName": "Llama 4 Scout (CF)",
+      "intelligenceRank": 12,
+      "speedRank": 11,
+      "sizeLabel": "Medium",
+      "limits": {
+        "rpm": null,
+        "rpd": null,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~18-45M",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "cloudflare",
+      "modelId": "@cf/moonshotai/kimi-k2.6",
+      "displayName": "Kimi K2.6 (CF)",
+      "intelligenceRank": 2,
+      "speedRank": 11,
+      "sizeLabel": "Frontier",
+      "limits": {
+        "rpm": null,
+        "rpd": null,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~10-20M",
+      "contextWindow": 262144,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "cloudflare",
+      "modelId": "@cf/nvidia/nemotron-3-120b-a12b",
+      "displayName": "Nemotron 3 120B (CF)",
+      "intelligenceRank": 9,
+      "speedRank": 11,
+      "sizeLabel": "Large",
+      "limits": {
+        "rpm": null,
+        "rpd": null,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~5-10M",
+      "contextWindow": 262144,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": false
+    },
+    {
+      "platform": "cloudflare",
+      "modelId": "@cf/openai/gpt-oss-120b",
+      "displayName": "GPT-OSS 120B (CF)",
+      "intelligenceRank": 6,
+      "speedRank": 11,
+      "sizeLabel": "Large",
+      "limits": {
+        "rpm": null,
+        "rpd": null,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~18-45M",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "cloudflare",
+      "modelId": "@cf/qwen/qwen3-30b-a3b-fp8",
+      "displayName": "Qwen3 30B-A3B fp8 (CF)",
+      "intelligenceRank": 7,
+      "speedRank": 11,
+      "sizeLabel": "Medium",
+      "limits": {
+        "rpm": null,
+        "rpd": null,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~18-45M",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "cloudflare",
+      "modelId": "@cf/zai-org/glm-4.7-flash",
+      "displayName": "GLM-4.7 Flash (CF)",
+      "intelligenceRank": 10,
+      "speedRank": 11,
+      "sizeLabel": "Large",
+      "limits": {
+        "rpm": null,
+        "rpd": null,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~18-45M",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
       "platform": "cerebras",
       "modelId": "gpt-oss-120b",
       "displayName": "GPT-OSS 120B (Cerebras)",
@@ -1373,6 +1563,18 @@
     }
   ],
   "quirks": [
+    {
+      "slug": "cloudflare-key-format",
+      "title": "Key is account_id:token",
+      "body": "Cloudflare Workers AI authenticates with a combined credential in the form \"account_id:token\", not a bare token.",
+      "severity": "info",
+      "targets": [
+        {
+          "platform": "cloudflare",
+          "modelGlob": null
+        }
+      ]
+    },
     {
       "slug": "nim-gemma-hung",
       "title": "NIM gemma route hangs",

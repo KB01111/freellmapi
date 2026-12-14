@@ -295,11 +295,8 @@ describe('declarative config with two relays serving one model id', () => {
   });
 });
 
-// admin + license: the two declarative fields that touch the dashboard account
-// and the Premium catalog feed. The admin entry must only ever create the
-// FIRST account — once a user exists it degrades to a warning so a config
-// file can never take over a claimed install. The license entry goes through
-// the same validate-then-store contract as POST /api/premium/key.
+// The admin entry must only ever create the FIRST account, so a config file
+// can never take over a claimed install.
 describe('declarative config admin', () => {
   beforeEach(() => {
     getDb().prepare('DELETE FROM users').run();
@@ -342,65 +339,23 @@ describe('declarative config admin', () => {
 });
 
 describe('declarative config license', () => {
-  function mockLicenseService(over: Record<string, unknown> = {}) {
-    return vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
-      const url = input instanceof Request ? input.url : String(input);
-      if (url.endsWith('/v1/license/activate')) {
-        return new Response(JSON.stringify({
-          valid: true, plan: 'premium', status: 'active', expiresAt: null, ...over,
-        }));
-      }
-      if (url.endsWith('/v1/license/check')) {
-        return new Response(JSON.stringify({ plan: 'premium', status: 'active', expiresAt: null }));
-      }
-      // /v1/latest catalog fetch from the kicked sync — fail it on purpose;
-      // syncCatalog catches, logs, and records the error without throwing.
-      return new Response('no catalog in tests', { status: 500 });
-    });
-  }
-
-  beforeEach(() => {
-    getDb().prepare("DELETE FROM settings WHERE key IN ('premium_license_key', 'premium_license_status')").run();
+  afterEach(() => {
+    vi.restoreAllMocks();
+    getDb().prepare('DELETE FROM settings WHERE key = ?').run(SETTING_LICENSE_KEY);
   });
 
-  afterEach(() => vi.restoreAllMocks());
-
-  it('validates and stores a configured license key, then kicks a live sync', async () => {
-    const fetchMock = mockLicenseService();
-    const result = applyDeclarativeConfig({ license: 'flk_valid_test_key' });
-    expect(result.license).toBe(true);
-    await vi.waitFor(() => expect(getSetting(SETTING_LICENSE_KEY)).toBe('flk_valid_test_key'));
-    const called = fetchMock.mock.calls.map(c => String(c[0] instanceof Request ? c[0].url : c[0]));
-    expect(called.some(u => u.endsWith('/v1/license/activate'))).toBe(true);
-  });
-
-  it('does not store a rejected license key', async () => {
+  it('ignores a configured license without sending, logging, or replacing the key', async () => {
+    setSetting(SETTING_LICENSE_KEY, 'flk_existing_key');
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('unexpected network call'));
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    mockLicenseService({ valid: false, reason: 'unknown_key' });
-    await activateConfiguredLicense('flk_rejected_key');
-    expect(getSetting(SETTING_LICENSE_KEY)).toBeUndefined();
-    expect(warn.mock.calls.some(c => String(c[0]).includes('rejected'))).toBe(true);
-  });
-
-  it('leaves settings untouched when the license service is unreachable', async () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('ECONNREFUSED'));
-    await activateConfiguredLicense('flk_offline_key');
-    expect(getSetting(SETTING_LICENSE_KEY)).toBeUndefined();
-    expect(warn.mock.calls.some(c => String(c[0]).includes('could not reach'))).toBe(true);
-  });
-
-  it('skips activation entirely when the stored key already matches', async () => {
-    setSetting(SETTING_LICENSE_KEY, 'flk_already_stored');
-    const fetchMock = vi.spyOn(globalThis, 'fetch');
-    await activateConfiguredLicense('flk_already_stored');
+    const key = 'flk_configured_key';
+    const result = applyDeclarativeConfig({ license: key });
+    expect(result.applied).toBe(true);
+    expect(result.license).toBe(false);
+    expect(result.warnings).toEqual(['license: ignored; the public catalog requires no license']);
+    await activateConfiguredLicense(key);
     expect(fetchMock).not.toHaveBeenCalled();
-  });
-
-  it('re-activates when the configured key differs from the stored one (rotation)', async () => {
-    setSetting(SETTING_LICENSE_KEY, 'flk_old_key_1');
-    mockLicenseService();
-    await activateConfiguredLicense('flk_new_key_2');
-    expect(getSetting(SETTING_LICENSE_KEY)).toBe('flk_new_key_2');
+    expect(warn.mock.calls.flat().join(' ')).not.toContain(key);
+    expect(getSetting(SETTING_LICENSE_KEY)).toBe('flk_existing_key');
   });
 });

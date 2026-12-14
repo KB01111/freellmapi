@@ -92,6 +92,8 @@ function mapGoogle(item) {
   if (Array.isArray(methods) && !methods.includes('generateContent')) return null;
   const mapped = mapGeneric('google', { ...item, id: raw.replace(/^models\//, '') });
   if (!mapped) return null;
+  const inputLimit = pickNumber(item, ['inputTokenLimit']);
+  if (inputLimit !== undefined && inputLimit > 0) mapped.contextWindow = inputLimit;
   // Google list entries carry no separate display name worth trusting over
   // the id when it equals the (prefix-stripped) id; drop self-referential fs.
   if (mapped.displayName === mapped.modelId) delete mapped.displayName;
@@ -99,10 +101,16 @@ function mapGoogle(item) {
   return mapped;
 }
 
-async function fetchJson(url, headers) {
+// Groq lists transcription, speech synthesis and prompt classifiers alongside
+// chat models, without a modality field on the model-list entries.
+export function isNonChatGroqModel(modelId) {
+  return /(?:^|\/)(?:whisper-|distil-whisper-|orpheus-|playai-tts|llama-prompt-guard-)/i.test(modelId);
+}
+
+async function fetchJson(url, headers, signal = AbortSignal.timeout(TIMEOUT_MS)) {
   const res = await fetch(url, {
     headers: { Accept: 'application/json', ...headers },
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+    signal,
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
@@ -118,7 +126,8 @@ function bearerProvider(platform, url, envKey, keyNames) {
       const items = Array.isArray(json?.data) ? json.data
         : Array.isArray(json?.models) ? json.models
         : Array.isArray(json) ? json : [];
-      return { models: items.map((it) => mapGeneric(platform, it)).filter(Boolean) };
+      const models = items.map((it) => mapGeneric(platform, it)).filter(Boolean);
+      return { models: platform === 'groq' ? models.filter((m) => !isNonChatGroqModel(m.modelId)) : models };
     },
   };
 }
@@ -141,14 +150,28 @@ const PROVIDERS = [
   bearerProvider('nvidia', 'https://integrate.api.nvidia.com/v1/models', 'NVIDIA_API_KEY', ['NVIDIA_API_KEY']),
   {
     platform: 'google',
-      async run() {
-        const key = process.env.GEMINI_API_KEY?.trim();
-        if (!key) return { skipped: { platform: 'google', reason: 'missing GEMINI_API_KEY' } };
-        const json = await fetchJson('https://generativelanguage.googleapis.com/v1beta/models', { 'x-goog-api-key': key });
-        const items = Array.isArray(json?.models) ? json.models : Array.isArray(json?.data) ? json.data : [];
-        return { models: items.map(mapGoogle).filter(Boolean) };
-      },
+    async run() {
+      const key = process.env.GEMINI_API_KEY?.trim();
+      if (!key) return { skipped: { platform: 'google', reason: 'missing GEMINI_API_KEY' } };
+      const url = new URL('https://generativelanguage.googleapis.com/v1beta/models');
+      const headers = { 'x-goog-api-key': key };
+      const signal = AbortSignal.timeout(TIMEOUT_MS);
+      const items = [];
+      const seenTokens = new Set();
+      while (true) {
+        const json = await fetchJson(url, headers, signal);
+        const page = Array.isArray(json?.models) ? json.models : json?.data;
+        if (!Array.isArray(page)) throw new Error('invalid model list');
+        items.push(...page);
+        const token = json.nextPageToken;
+        if (!token) break;
+        if (typeof token !== 'string' || seenTokens.has(token)) throw new Error('invalid nextPageToken');
+        seenTokens.add(token);
+        url.searchParams.set('pageToken', token);
+      }
+      return { models: items.map(mapGoogle).filter(Boolean) };
     },
+  },
   bearerProvider('mistral', 'https://api.mistral.ai/v1/models', 'MISTRAL_API_KEY', ['MISTRAL_API_KEY']),
   bearerProvider('cohere', 'https://api.cohere.ai/compatibility/v1/models', 'COHERE_API_KEY', ['COHERE_API_KEY']),
   bearerProvider('huggingface', 'https://router.huggingface.co/v1/models', 'HF_TOKEN||HUGGINGFACE_API_KEY', ['HF_TOKEN', 'HUGGINGFACE_API_KEY']),

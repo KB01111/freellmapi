@@ -26,12 +26,10 @@ services:
     networks:
       - omniroute-net
 
-# Explicit name so the SQLite DB + stored provider keys persist across
-# `docker compose down` / project renames, and so this add-on reuses the
-# same volume the upstream docker-compose.yml maps to /app/server/data.
+# Use FREELLMAPI_DATA_VOLUME in the Compose environment to select an existing volume.
 volumes:
   freellmapi-data:
-    name: freellmapi-data
+    name: ${FREELLMAPI_DATA_VOLUME:-freellmapi-data}
 
 networks:
   omniroute-net:

@@ -63,6 +63,9 @@ body) — that header is how the server verifies the catalog against its pinned 
 
 ## Step 5 — Start the add-on container
 
+For a fresh install, use the commands below. If you already have a deployment,
+follow the migration instructions before starting the add-on.
+
 ```bash
 cp .env.addon.example .env.addon   # then fill CHANGE_ME values (ENCRYPTION_KEY at minimum)
 docker network create omniroute-net   # only if OmniRoute didn't create it
@@ -71,15 +74,46 @@ docker compose -f docker-compose.omniroute.yml logs -f freellmapi
 curl http://127.0.0.1:3010/api/ping
 ```
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4fd5ecd5f6508f4df40269ffcc96c2c0a8f6c4977c7b2d7213f86618e9db99e2 -->
+
+**Migrating an existing deployment:** Find the actual volume name mounted at
+`/app/server/data` on the old container:
+
+```bash
+docker inspect OLD_CONTAINER --format '{{range .Mounts}}{{if eq .Destination "/app/server/data"}}{{.Name}}{{end}}{{end}}'
+```
+
+Replace `OLD_CONTAINER` with the old container name. Stop that container before
+starting the add-on, back up the volume, and keep the **original `ENCRYPTION_KEY`**
+in `.env.addon` so the stored provider keys remain readable. Set the volume name
+in the shell that runs Compose (or in Compose's project `.env` used for variable
+interpolation):
+
+```bash
+export FREELLMAPI_DATA_VOLUME=myproject_freellmapi-data  # use the name from docker inspect
+docker volume inspect "$FREELLMAPI_DATA_VOLUME"
+docker compose -f docker-compose.omniroute.yml up -d --build
+```
+
+Use this setting for subsequent Compose commands. The service's `.env.addon`
+file supplies container variables and does not supply Compose interpolation.
+Fresh installs use the default volume name `freellmapi-data`.
+
 Notes:
 
-- `.env.addon` sets `CATALOG_BASE_URL` to the Pages catalog and tight 5–8s
-  `PROVIDER_TIMEOUT_<PLATFORM>` values so a dead free provider fails over to the next model
-  in the chain within seconds (see the example file for the rationale, incl. the mid-stream
-  stall watchdog). Restart the container after changing them — they are read at startup.
+- The 5–8s `PROVIDER_TIMEOUT_<PLATFORM>` settings in `.env.addon` bound the
+  wait for headers on streaming requests. The first body read can wait
+  another 30s with the template's stall watchdog. Restart the container
+  after changing these settings.
 - Catalog sync needs **outbound HTTPS** from the container; an air-gapped host will quietly
-  keep the bundled catalog.
+  keep the bundled catalog. Legacy declarative `license` entries are ignored.
 - Host port 3010 is loopback-only; the container still listens on 3001.
+
+
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Step 6 — First login, provider keys, catalog sync
 
@@ -87,7 +121,7 @@ Notes:
    exist. If it asks for a one-time setup code, `docker compose logs` prints it at startup
    while no account exists.)
 2. Add your **free-tier provider API keys in the dashboard** (Settings/keys pages). They are
-   stored encrypted in the `freellmapi-data` volume — separate from the step-2 discovery keys.
+   stored encrypted in the data volume — separate from the step-2 discovery keys.
 3. Open the **Catalog Status page (`/premium`)** → **Sync now** (the "check for updates"
    button). Verify a model count > 0, a current catalog version, and no `lastError`.
 
@@ -123,7 +157,19 @@ In OmniRoute, add a custom **OpenAI-compatible** provider:
 - **Base URL:** `http://freellmapi:3001/v1` (service name resolves on the shared
   `omniroute-net` network — no host port involved).
 - **API key:** a FreeLLMAPI dashboard key created for OmniRoute (Settings → API keys).
-- **Timeout:** 30000–45000 ms (the add-on fails over internally in 5–8s per provider).
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:49937f1b9e226b3d1723a79f45634c6f4f376e9139b036a738236f3a448bd781 -->
+
+- **Timeout:** Start at 150000 ms for a three-attempt chain using the
+  template's configured providers. Budget each streaming attempt for the
+  header wait plus the first read (`max(chat timeout, stall timeout)` when
+  both are nonzero), and leave time for the successful response. With the
+  template, each attempt can take up to 38s before its first read times out.
+  Increase the outer timeout for longer chains, providers with higher
+  timeouts, or longer responses.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - **Retries:** 0–1 (retries belong to the add-on's chains, not OmniRoute re-rolls).
 - **Circuit breaker:** relaxed thresholds — free tiers 429/rate-limit often; let the add-on
   sort it out rather than OmniRoute parking the whole provider.

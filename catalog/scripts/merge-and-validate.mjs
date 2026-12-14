@@ -25,10 +25,11 @@ import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
+import { isNonChatGroqModel } from './discover.mjs';
 
 export const ALLOWED_PLATFORMS = new Set([
   'openrouter', 'groq', 'cerebras', 'nvidia',
-  'google', 'mistral', 'cohere', 'huggingface',
+  'google', 'mistral', 'cohere', 'huggingface', 'cloudflare',
 ]);
 export const MIN_CATALOG_VERSION = '2026.06.07';
 
@@ -223,6 +224,8 @@ export function mergeCatalogs(baseline, discovered, overrides) {
 
   for (const raw of baseline.models ?? []) {
     if (!raw || typeof raw !== 'object') continue;
+    // Earlier discovery runs may have committed these to the chat baseline.
+    if (raw.platform === 'groq' && isNonChatGroqModel(raw.modelId)) continue;
     if (!ALLOWED_PLATFORMS.has(raw.platform)) {
       warnings.push(`baseline: dropping non-free platform model ${raw.platform}/${raw.modelId}`);
       continue;
@@ -234,10 +237,11 @@ export function mergeCatalogs(baseline, discovered, overrides) {
   // baseline has is almost certainly broken/rate-limited, not shrunk — keep
   // the baseline rows for that platform untouched.
   const baselineCounts = new Map();
-  for (const m of baseline.models ?? []) {
-    if (ALLOWED_PLATFORMS.has(m?.platform)) baselineCounts.set(m.platform, (baselineCounts.get(m.platform) ?? 0) + 1);
+  for (const m of byKey.values()) {
+    baselineCounts.set(m.platform, (baselineCounts.get(m.platform) ?? 0) + 1);
   }
-  const discoveredModels = Array.isArray(discovered?.models) ? discovered.models : [];
+  const discoveredModels = (Array.isArray(discovered?.models) ? discovered.models : [])
+    .filter((m) => m?.platform !== 'groq' || !isNonChatGroqModel(m.modelId));
   const discoveredCounts = new Map();
   for (const d of discoveredModels) {
     if (ALLOWED_PLATFORMS.has(d?.platform)) discoveredCounts.set(d.platform, (discoveredCounts.get(d.platform) ?? 0) + 1);
