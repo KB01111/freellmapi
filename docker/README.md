@@ -109,7 +109,6 @@ Example `freellmapi.config.json`:
 ```json
 {
   "admin": { "email": "ops@example.com", "password": "change-me-min-8-chars" },
-  "license": "premium license key from freellmapi.co",
   "keys": [
     { "platform": "groq", "key": "gsk_...", "label": "main" }
   ],
@@ -126,11 +125,16 @@ Example `freellmapi.config.json`:
 }
 ```
 
-The optional `admin` entry creates the first dashboard account while no account
-exists (ignored with a warning afterwards — a claimed install can't be taken
-over by config), and `license` activates a Premium key against the license
-service in the background. Both fields are optional; the file carries plaintext
-secrets, so protect it like `ENCRYPTION_KEY`.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7f481339183becbb73f6f9ee5e33259c60010299ae4fd6e18e954e871da1f3d1 -->
+
+The optional `admin` entry creates the first dashboard account and is ignored
+with a warning once an account exists. The legacy `license` entry is accepted
+for compatibility and ignored. The config file carries plaintext secrets, so
+protect it like `ENCRYPTION_KEY`.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Published Image
 

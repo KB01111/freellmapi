@@ -151,7 +151,6 @@ node server/dist/index.js     # 服务和仪表盘都在 :3001 上提供
 ```json
 {
   "admin": { "email": "ops@example.com", "password": "change-me-min-8-chars" },
-  "license": "premium license key from freellmapi.co",
   "keys": [
     { "platform": "groq", "key": "gsk_...", "label": "main" },
     { "platform": "google", "key": "AIza...", "enabled": true }
@@ -183,7 +182,13 @@ node server/dist/index.js     # 服务和仪表盘都在 :3001 上提供
 有两个可选的顶层字段用于首次运行时的初始化：
 
 - **`admin`** 创建第一个仪表盘账户，但仅限于尚无任何账户时——已被认领的安装会忽略该条目并给出警告，因此这份配置永远无法接管它。由于配置在 HTTP 监听器启动之前应用，`admin` 条目还会彻底关闭未鉴权的首次运行设置窗口：不会生成启动代码，`POST /api/auth/setup` 从第一个请求起就返回 409。
-- **`license`** 是来自 freellmapi.co 的 Premium 密钥。它在存储之前会先经许可证服务校验——与仪表盘 Premium 页面的约定相同——随后立即开始一次实时档位的目录同步。激活在后台运行，因此许可证服务不可达时绝不会拖慢启动；已存储的密钥与配置中的相同时，会在任何网络调用之前直接短路；密钥有变化时则重新激活（轮换）。
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:36d498c2dc8bb2e85d5f49191b1228f4ebc909be6a6b354d1ec4cf17f7cff336 -->
+
+- **`license`** 字段仅为兼容旧配置而保留，系统会忽略它。公共目录不需要许可证。
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 这份配置里含有明文机密（提供方密钥、管理员密码、许可证密钥），所以要像对待 `ENCRYPTION_KEY` 一样保护这个文件或环境变量的值。
 

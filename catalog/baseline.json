@@ -1,0 +1,1628 @@
+{
+  "version": "2026.12.13",
+  "generatedAt": "2026-12-13T22:41:39.018Z",
+  "tier": "live",
+  "models": [
+    {
+      "platform": "cloudflare",
+      "modelId": "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b",
+      "displayName": "DeepSeek R1 Distill Qwen 32B (CF)",
+      "intelligenceRank": 9,
+      "speedRank": 11,
+      "sizeLabel": "Medium",
+      "limits": {
+        "rpm": null,
+        "rpd": null,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~3-5M",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "cloudflare",
+      "modelId": "@cf/google/gemma-4-26b-a4b-it",
+      "displayName": "Gemma 4 26B-A4B it (CF)",
+      "intelligenceRank": 22,
+      "speedRank": 11,
+      "sizeLabel": "Large",
+      "limits": {
+        "rpm": null,
+        "rpd": null,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~10-20M",
+      "contextWindow": 262144,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": false
+    },
+    {
+      "platform": "cloudflare",
+      "modelId": "@cf/ibm-granite/granite-4.0-h-micro",
+      "displayName": "Granite 4.0 H Micro (CF)",
+      "intelligenceRank": 29,
+      "speedRank": 11,
+      "sizeLabel": "Small",
+      "limits": {
+        "rpm": null,
+        "rpd": null,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~5-10M",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": false
+    },
+    {
+      "platform": "cloudflare",
+      "modelId": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "displayName": "Llama 3.3 70B fp8-fast (CF)",
+      "intelligenceRank": 17,
+      "speedRank": 11,
+      "sizeLabel": "Medium",
+      "limits": {
+        "rpm": null,
+        "rpd": null,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~18-45M",
+      "contextWindow": 24000,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "cloudflare",
+      "modelId": "@cf/meta/llama-4-scout-17b-16e-instruct",
+      "displayName": "Llama 4 Scout (CF)",
+      "intelligenceRank": 12,
+      "speedRank": 11,
+      "sizeLabel": "Medium",
+      "limits": {
+        "rpm": null,
+        "rpd": null,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~18-45M",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "cloudflare",
+      "modelId": "@cf/moonshotai/kimi-k2.6",
+      "displayName": "Kimi K2.6 (CF)",
+      "intelligenceRank": 2,
+      "speedRank": 11,
+      "sizeLabel": "Frontier",
+      "limits": {
+        "rpm": null,
+        "rpd": null,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~10-20M",
+      "contextWindow": 262144,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "cloudflare",
+      "modelId": "@cf/nvidia/nemotron-3-120b-a12b",
+      "displayName": "Nemotron 3 120B (CF)",
+      "intelligenceRank": 9,
+      "speedRank": 11,
+      "sizeLabel": "Large",
+      "limits": {
+        "rpm": null,
+        "rpd": null,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~5-10M",
+      "contextWindow": 262144,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": false
+    },
+    {
+      "platform": "cloudflare",
+      "modelId": "@cf/openai/gpt-oss-120b",
+      "displayName": "GPT-OSS 120B (CF)",
+      "intelligenceRank": 6,
+      "speedRank": 11,
+      "sizeLabel": "Large",
+      "limits": {
+        "rpm": null,
+        "rpd": null,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~18-45M",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "cloudflare",
+      "modelId": "@cf/qwen/qwen3-30b-a3b-fp8",
+      "displayName": "Qwen3 30B-A3B fp8 (CF)",
+      "intelligenceRank": 7,
+      "speedRank": 11,
+      "sizeLabel": "Medium",
+      "limits": {
+        "rpm": null,
+        "rpd": null,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~18-45M",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "cloudflare",
+      "modelId": "@cf/zai-org/glm-4.7-flash",
+      "displayName": "GLM-4.7 Flash (CF)",
+      "intelligenceRank": 10,
+      "speedRank": 11,
+      "sizeLabel": "Large",
+      "limits": {
+        "rpm": null,
+        "rpd": null,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~18-45M",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "cerebras",
+      "modelId": "gpt-oss-120b",
+      "displayName": "GPT-OSS 120B (Cerebras)",
+      "intelligenceRank": 6,
+      "speedRank": 1,
+      "sizeLabel": "Large",
+      "limits": {
+        "rpm": 5,
+        "rpd": 2400,
+        "tpm": 30000,
+        "tpd": 1000000
+      },
+      "monthlyTokenBudget": "~30M",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "cerebras",
+      "modelId": "llama3.1-8b",
+      "displayName": "Llama 3.1 8B (Cerebras)",
+      "intelligenceRank": 28,
+      "speedRank": 1,
+      "sizeLabel": "Small",
+      "limits": {
+        "rpm": 5,
+        "rpd": 2400,
+        "tpm": 30000,
+        "tpd": 1000000
+      },
+      "monthlyTokenBudget": "~30M",
+      "contextWindow": 131072,
+      "enabled": false,
+      "supportsVision": false,
+      "supportsTools": false
+    },
+    {
+      "platform": "cerebras",
+      "modelId": "qwen-3-235b-a22b-instruct-2507",
+      "displayName": "Qwen3 235B",
+      "intelligenceRank": 3,
+      "speedRank": 1,
+      "sizeLabel": "Medium",
+      "limits": {
+        "rpm": 5,
+        "rpd": 2400,
+        "tpm": 30000,
+        "tpd": 1000000
+      },
+      "monthlyTokenBudget": "~30M",
+      "contextWindow": 8192,
+      "enabled": false,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "cerebras",
+      "modelId": "zai-glm-4.7",
+      "displayName": "GLM-4.7 (Cerebras)",
+      "intelligenceRank": 7,
+      "speedRank": 1,
+      "sizeLabel": "Large",
+      "limits": {
+        "rpm": 10,
+        "rpd": 100,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~3M",
+      "contextWindow": 8192,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "cohere",
+      "modelId": "command-a-03-2025",
+      "displayName": "Command-A (03-2025)",
+      "intelligenceRank": 27,
+      "speedRank": 11,
+      "sizeLabel": "Medium",
+      "limits": {
+        "rpm": 20,
+        "rpd": 33,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~1-2M",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "cohere",
+      "modelId": "command-a-reasoning-08-2025",
+      "displayName": "Command A Reasoning (08-2025)",
+      "intelligenceRank": 13,
+      "speedRank": 11,
+      "sizeLabel": "Large",
+      "limits": {
+        "rpm": 20,
+        "rpd": 33,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~1-2M",
+      "contextWindow": 256000,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "cohere",
+      "modelId": "command-r-08-2024",
+      "displayName": "Command R (08-2024)",
+      "intelligenceRank": 25,
+      "speedRank": 11,
+      "sizeLabel": "Small",
+      "limits": {
+        "rpm": 20,
+        "rpd": 33,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~1-2M",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "cohere",
+      "modelId": "command-r-plus-08-2024",
+      "displayName": "Command R+ (08-2024)",
+      "intelligenceRank": 27,
+      "speedRank": 11,
+      "sizeLabel": "Medium",
+      "limits": {
+        "rpm": 20,
+        "rpd": 33,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~1-2M",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "google",
+      "modelId": "gemini-2.5-flash",
+      "displayName": "Gemini 2.5 Flash",
+      "intelligenceRank": 20,
+      "speedRank": 5,
+      "sizeLabel": "Medium",
+      "limits": {
+        "rpm": 10,
+        "rpd": 20,
+        "tpm": 250000,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~3M",
+      "contextWindow": 1048576,
+      "enabled": true,
+      "supportsVision": true,
+      "supportsTools": true
+    },
+    {
+      "platform": "google",
+      "modelId": "gemini-2.5-flash-lite",
+      "displayName": "Gemini 2.5 Flash-Lite",
+      "intelligenceRank": 26,
+      "speedRank": 3,
+      "sizeLabel": "Medium",
+      "limits": {
+        "rpm": 15,
+        "rpd": 20,
+        "tpm": 250000,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~3M",
+      "contextWindow": 1048576,
+      "enabled": true,
+      "supportsVision": true,
+      "supportsTools": true
+    },
+    {
+      "platform": "google",
+      "modelId": "gemini-2.5-pro",
+      "displayName": "Gemini 2.5 Pro",
+      "intelligenceRank": 14,
+      "speedRank": 8,
+      "sizeLabel": "Large",
+      "limits": {
+        "rpm": 5,
+        "rpd": 50,
+        "tpm": 250000,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~6M",
+      "contextWindow": 1048576,
+      "enabled": false,
+      "supportsVision": true,
+      "supportsTools": true
+    },
+    {
+      "platform": "google",
+      "modelId": "gemini-3-flash-preview",
+      "displayName": "Gemini 3 Flash Preview",
+      "intelligenceRank": 11,
+      "speedRank": 5,
+      "sizeLabel": "Frontier",
+      "limits": {
+        "rpm": 10,
+        "rpd": 20,
+        "tpm": 250000,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~3M",
+      "contextWindow": 1048576,
+      "enabled": true,
+      "supportsVision": true,
+      "supportsTools": true
+    },
+    {
+      "platform": "google",
+      "modelId": "gemini-3.1-flash-lite-preview",
+      "displayName": "Gemini 3.1 Flash-Lite Preview",
+      "intelligenceRank": 18,
+      "speedRank": 3,
+      "sizeLabel": "Large",
+      "limits": {
+        "rpm": 15,
+        "rpd": 20,
+        "tpm": 250000,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~3M",
+      "contextWindow": 1048576,
+      "enabled": true,
+      "supportsVision": true,
+      "supportsTools": true
+    },
+    {
+      "platform": "google",
+      "modelId": "gemini-3.1-pro-preview",
+      "displayName": "Gemini 3.1 Pro Preview",
+      "intelligenceRank": 1,
+      "speedRank": 8,
+      "sizeLabel": "Frontier",
+      "limits": {
+        "rpm": 5,
+        "rpd": 20,
+        "tpm": 250000,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~3M",
+      "contextWindow": 1048576,
+      "enabled": false,
+      "supportsVision": true,
+      "supportsTools": true
+    },
+    {
+      "platform": "google",
+      "modelId": "gemini-3.5-flash",
+      "displayName": "Gemini 3.5 Flash",
+      "intelligenceRank": 3,
+      "speedRank": 5,
+      "sizeLabel": "Frontier",
+      "limits": {
+        "rpm": 10,
+        "rpd": 20,
+        "tpm": 250000,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~3M",
+      "contextWindow": 1048576,
+      "enabled": true,
+      "supportsVision": true,
+      "supportsTools": true
+    },
+    {
+      "platform": "google",
+      "modelId": "gemma-4-26b-a4b-it",
+      "displayName": "Gemma 4 26B IT",
+      "intelligenceRank": 20,
+      "speedRank": 4,
+      "sizeLabel": "Large",
+      "limits": {
+        "rpm": 15,
+        "rpd": 1000,
+        "tpm": 250000,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~30M",
+      "contextWindow": 32768,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": false
+    },
+    {
+      "platform": "google",
+      "modelId": "gemma-4-31b-it",
+      "displayName": "Gemma 4 31B IT",
+      "intelligenceRank": 19,
+      "speedRank": 4,
+      "sizeLabel": "Large",
+      "limits": {
+        "rpm": 15,
+        "rpd": 1000,
+        "tpm": 250000,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~30M",
+      "contextWindow": 32768,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": false
+    },
+    {
+      "platform": "groq",
+      "modelId": "groq/compound",
+      "displayName": "Compound (Groq)",
+      "intelligenceRank": 6,
+      "speedRank": 2,
+      "sizeLabel": "Large",
+      "limits": {
+        "rpm": 30,
+        "rpd": 250,
+        "tpm": 70000,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~6M",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": false
+    },
+    {
+      "platform": "groq",
+      "modelId": "groq/compound-mini",
+      "displayName": "Compound Mini (Groq)",
+      "intelligenceRank": 18,
+      "speedRank": 2,
+      "sizeLabel": "Medium",
+      "limits": {
+        "rpm": 30,
+        "rpd": 250,
+        "tpm": 70000,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~6M",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": false
+    },
+    {
+      "platform": "groq",
+      "modelId": "llama-3.1-8b-instant",
+      "displayName": "Llama 3.1 8B Instant",
+      "intelligenceRank": 28,
+      "speedRank": 2,
+      "sizeLabel": "Small",
+      "limits": {
+        "rpm": 30,
+        "rpd": 14400,
+        "tpm": 6000,
+        "tpd": 500000
+      },
+      "monthlyTokenBudget": "~15M",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "groq",
+      "modelId": "llama-3.3-70b-versatile",
+      "displayName": "Llama 3.3 70B",
+      "intelligenceRank": 17,
+      "speedRank": 2,
+      "sizeLabel": "Medium",
+      "limits": {
+        "rpm": 30,
+        "rpd": 1000,
+        "tpm": 12000,
+        "tpd": 100000
+      },
+      "monthlyTokenBudget": "~15M",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "groq",
+      "modelId": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "displayName": "Llama 4 Scout",
+      "intelligenceRank": 12,
+      "speedRank": 2,
+      "sizeLabel": "Medium",
+      "limits": {
+        "rpm": 30,
+        "rpd": 1000,
+        "tpm": 30000,
+        "tpd": 1000000
+      },
+      "monthlyTokenBudget": "~30M",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": true,
+      "supportsTools": true
+    },
+    {
+      "platform": "groq",
+      "modelId": "openai/gpt-oss-120b",
+      "displayName": "GPT-OSS 120B (Groq)",
+      "intelligenceRank": 6,
+      "speedRank": 2,
+      "sizeLabel": "Large",
+      "limits": {
+        "rpm": 30,
+        "rpd": 1000,
+        "tpm": 8000,
+        "tpd": 200000
+      },
+      "monthlyTokenBudget": "~6M",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "groq",
+      "modelId": "openai/gpt-oss-20b",
+      "displayName": "GPT-OSS 20B (Groq)",
+      "intelligenceRank": 18,
+      "speedRank": 2,
+      "sizeLabel": "Medium",
+      "limits": {
+        "rpm": 30,
+        "rpd": 1000,
+        "tpm": 8000,
+        "tpd": 200000
+      },
+      "monthlyTokenBudget": "~6M",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "groq",
+      "modelId": "openai/gpt-oss-safeguard-20b",
+      "displayName": "GPT-OSS Safeguard 20B (Groq)",
+      "intelligenceRank": 18,
+      "speedRank": 2,
+      "sizeLabel": "Medium",
+      "limits": {
+        "rpm": 30,
+        "rpd": 1000,
+        "tpm": 8000,
+        "tpd": 200000
+      },
+      "monthlyTokenBudget": "~6M",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "groq",
+      "modelId": "qwen/qwen3-32b",
+      "displayName": "Qwen3 32B (Groq)",
+      "intelligenceRank": 19,
+      "speedRank": 2,
+      "sizeLabel": "Medium",
+      "limits": {
+        "rpm": 60,
+        "rpd": 1000,
+        "tpm": 6000,
+        "tpd": 500000
+      },
+      "monthlyTokenBudget": "~15M",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "huggingface",
+      "modelId": "Qwen/Qwen3-Coder-Next",
+      "displayName": "Qwen3-Coder Next (HF)",
+      "intelligenceRank": 3,
+      "speedRank": 9,
+      "sizeLabel": "Large",
+      "limits": {
+        "rpm": null,
+        "rpd": null,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~1-3M",
+      "contextWindow": 262144,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "huggingface",
+      "modelId": "deepseek-ai/DeepSeek-V4-Flash",
+      "displayName": "DeepSeek V4 Flash (HF)",
+      "intelligenceRank": 4,
+      "speedRank": 9,
+      "sizeLabel": "Frontier",
+      "limits": {
+        "rpm": null,
+        "rpd": null,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~1-3M",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "huggingface",
+      "modelId": "moonshotai/Kimi-K2.6",
+      "displayName": "Kimi K2.6 (HF)",
+      "intelligenceRank": 3,
+      "speedRank": 9,
+      "sizeLabel": "Frontier",
+      "limits": {
+        "rpm": null,
+        "rpd": null,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~1-3M",
+      "contextWindow": 262144,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "mistral",
+      "modelId": "codestral-latest",
+      "displayName": "Codestral",
+      "intelligenceRank": 16,
+      "speedRank": 6,
+      "sizeLabel": "Small",
+      "limits": {
+        "rpm": 2,
+        "rpd": null,
+        "tpm": 500000,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~50-100M",
+      "contextWindow": 256000,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "mistral",
+      "modelId": "devstral-latest",
+      "displayName": "Devstral",
+      "intelligenceRank": 16,
+      "speedRank": 8,
+      "sizeLabel": "Medium",
+      "limits": {
+        "rpm": 2,
+        "rpd": null,
+        "tpm": 500000,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~50-100M",
+      "contextWindow": 262144,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "mistral",
+      "modelId": "magistral-medium-latest",
+      "displayName": "Magistral Medium",
+      "intelligenceRank": 21,
+      "speedRank": 8,
+      "sizeLabel": "Large",
+      "limits": {
+        "rpm": 2,
+        "rpd": null,
+        "tpm": 500000,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~50-100M",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "mistral",
+      "modelId": "ministral-8b-latest",
+      "displayName": "Ministral 3 8B",
+      "intelligenceRank": 28,
+      "speedRank": 8,
+      "sizeLabel": "Small",
+      "limits": {
+        "rpm": 2,
+        "rpd": null,
+        "tpm": 500000,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~50-100M",
+      "contextWindow": 262144,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "mistral",
+      "modelId": "mistral-large-latest",
+      "displayName": "Mistral Large 3",
+      "intelligenceRank": 14,
+      "speedRank": 8,
+      "sizeLabel": "Medium",
+      "limits": {
+        "rpm": 2,
+        "rpd": null,
+        "tpm": 500000,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~50-100M",
+      "contextWindow": 262144,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "mistral",
+      "modelId": "mistral-medium-latest",
+      "displayName": "Mistral Medium 3.5",
+      "intelligenceRank": 14,
+      "speedRank": 8,
+      "sizeLabel": "Large",
+      "limits": {
+        "rpm": 2,
+        "rpd": null,
+        "tpm": 500000,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~50-100M",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "mistral",
+      "modelId": "mistral-small-latest",
+      "displayName": "Mistral Small 4",
+      "intelligenceRank": 14,
+      "speedRank": 8,
+      "sizeLabel": "Medium",
+      "limits": {
+        "rpm": 2,
+        "rpd": null,
+        "tpm": 500000,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~50-100M",
+      "contextWindow": 262144,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "nvidia",
+      "modelId": "deepseek-ai/deepseek-v4-flash",
+      "displayName": "DeepSeek V4 Flash (NV)",
+      "intelligenceRank": 4,
+      "speedRank": 9,
+      "sizeLabel": "Frontier",
+      "limits": {
+        "rpm": 40,
+        "rpd": null,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~3M (credits)",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "nvidia",
+      "modelId": "deepseek-ai/deepseek-v4-pro",
+      "displayName": "DeepSeek V4 Pro (NV)",
+      "intelligenceRank": 3,
+      "speedRank": 9,
+      "sizeLabel": "Frontier",
+      "limits": {
+        "rpm": 40,
+        "rpd": null,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~2M (credits)",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "nvidia",
+      "modelId": "google/gemma-4-31b-it",
+      "displayName": "Gemma 4 31B (NV)",
+      "intelligenceRank": 19,
+      "speedRank": 9,
+      "sizeLabel": "Large",
+      "limits": {
+        "rpm": 40,
+        "rpd": null,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~3M (credits)",
+      "contextWindow": 262144,
+      "enabled": false,
+      "supportsVision": false,
+      "supportsTools": false
+    },
+    {
+      "platform": "nvidia",
+      "modelId": "meta/llama-3.1-70b-instruct",
+      "displayName": "Llama 3.1 70B (NV)",
+      "intelligenceRank": 17,
+      "speedRank": 6,
+      "sizeLabel": "Medium",
+      "limits": {
+        "rpm": 40,
+        "rpd": null,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~3M (1k credits)",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "nvidia",
+      "modelId": "meta/llama-3.3-70b-instruct",
+      "displayName": "Llama 3.3 70B (NV)",
+      "intelligenceRank": 17,
+      "speedRank": 6,
+      "sizeLabel": "Medium",
+      "limits": {
+        "rpm": 40,
+        "rpd": null,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~3M (credits)",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "nvidia",
+      "modelId": "meta/llama-4-maverick-17b-128e-instruct",
+      "displayName": "Llama 4 Maverick (NV)",
+      "intelligenceRank": 11,
+      "speedRank": 6,
+      "sizeLabel": "Medium",
+      "limits": {
+        "rpm": 40,
+        "rpd": null,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~3M (credits)",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": true,
+      "supportsTools": true
+    },
+    {
+      "platform": "nvidia",
+      "modelId": "minimaxai/minimax-m2.7",
+      "displayName": "MiniMax M2.7 (NV)",
+      "intelligenceRank": 3,
+      "speedRank": 9,
+      "sizeLabel": "Frontier",
+      "limits": {
+        "rpm": 40,
+        "rpd": null,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~2M (credits)",
+      "contextWindow": 196608,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "nvidia",
+      "modelId": "mistralai/mistral-large-3-675b-instruct-2512",
+      "displayName": "Mistral Large 3 675B (NV)",
+      "intelligenceRank": 3,
+      "speedRank": 9,
+      "sizeLabel": "Medium",
+      "limits": {
+        "rpm": 40,
+        "rpd": null,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~2M (credits)",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "nvidia",
+      "modelId": "moonshotai/kimi-k2.6",
+      "displayName": "Kimi K2.6 (NV)",
+      "intelligenceRank": 3,
+      "speedRank": 9,
+      "sizeLabel": "Frontier",
+      "limits": {
+        "rpm": 40,
+        "rpd": null,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~2M (credits)",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "nvidia",
+      "modelId": "nvidia/nemotron-3-nano-30b-a3b",
+      "displayName": "Nemotron 3 Nano 30B (NV)",
+      "intelligenceRank": 22,
+      "speedRank": 9,
+      "sizeLabel": "Medium",
+      "limits": {
+        "rpm": 40,
+        "rpd": null,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~3M (credits)",
+      "contextWindow": 262144,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": false
+    },
+    {
+      "platform": "nvidia",
+      "modelId": "nvidia/nemotron-3-super-120b-a12b",
+      "displayName": "Nemotron 3 Super 120B (NV)",
+      "intelligenceRank": 22,
+      "speedRank": 9,
+      "sizeLabel": "Large",
+      "limits": {
+        "rpm": 40,
+        "rpd": null,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~2M (credits)",
+      "contextWindow": 262144,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "nvidia",
+      "modelId": "qwen/qwen3-coder-480b-a35b-instruct",
+      "displayName": "Qwen3-Coder 480B (NV)",
+      "intelligenceRank": 2,
+      "speedRank": 9,
+      "sizeLabel": "Medium",
+      "limits": {
+        "rpm": 40,
+        "rpd": null,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~3M (credits)",
+      "contextWindow": 262144,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "nvidia",
+      "modelId": "z-ai/glm-5.1",
+      "displayName": "GLM-5.1 (NV, slow cold-start)",
+      "intelligenceRank": 5,
+      "speedRank": 9,
+      "sizeLabel": "Frontier",
+      "limits": {
+        "rpm": 40,
+        "rpd": null,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~3M (credits)",
+      "contextWindow": 200000,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "openrouter",
+      "modelId": "cognitivecomputations/dolphin-mistral-24b-venice-edition:free",
+      "displayName": "Dolphin Mistral 24B Venice (free)",
+      "intelligenceRank": 25,
+      "speedRank": 9,
+      "sizeLabel": "Medium",
+      "limits": {
+        "rpm": 20,
+        "rpd": 200,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~6M",
+      "contextWindow": 32768,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": false
+    },
+    {
+      "platform": "openrouter",
+      "modelId": "google/gemma-4-26b-a4b-it:free",
+      "displayName": "Gemma 4 26B-A4B (free)",
+      "intelligenceRank": 22,
+      "speedRank": 9,
+      "sizeLabel": "Large",
+      "limits": {
+        "rpm": 20,
+        "rpd": 200,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~6M",
+      "contextWindow": 262144,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": false
+    },
+    {
+      "platform": "openrouter",
+      "modelId": "google/gemma-4-31b-it:free",
+      "displayName": "Gemma 4 31B (free)",
+      "intelligenceRank": 19,
+      "speedRank": 9,
+      "sizeLabel": "Large",
+      "limits": {
+        "rpm": 20,
+        "rpd": 200,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~6M",
+      "contextWindow": 262144,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": false
+    },
+    {
+      "platform": "openrouter",
+      "modelId": "liquid/lfm-2.5-1.2b-instruct:free",
+      "displayName": "Liquid LFM 2.5 1.2B (free)",
+      "intelligenceRank": 30,
+      "speedRank": 10,
+      "sizeLabel": "Small",
+      "limits": {
+        "rpm": 20,
+        "rpd": 200,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~6M",
+      "contextWindow": 32768,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": false
+    },
+    {
+      "platform": "openrouter",
+      "modelId": "liquid/lfm-2.5-1.2b-thinking:free",
+      "displayName": "Liquid LFM 2.5 1.2B Thinking (free)",
+      "intelligenceRank": 30,
+      "speedRank": 10,
+      "sizeLabel": "Small",
+      "limits": {
+        "rpm": 20,
+        "rpd": 200,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~6M",
+      "contextWindow": 32768,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": false
+    },
+    {
+      "platform": "openrouter",
+      "modelId": "meta-llama/llama-3.2-3b-instruct:free",
+      "displayName": "Llama 3.2 3B (free)",
+      "intelligenceRank": 30,
+      "speedRank": 9,
+      "sizeLabel": "Small",
+      "limits": {
+        "rpm": 20,
+        "rpd": 200,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~6M",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": false
+    },
+    {
+      "platform": "openrouter",
+      "modelId": "meta-llama/llama-3.3-70b-instruct:free",
+      "displayName": "Llama 3.3 70B (free)",
+      "intelligenceRank": 17,
+      "speedRank": 9,
+      "sizeLabel": "Medium",
+      "limits": {
+        "rpm": 20,
+        "rpd": 200,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~6M",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "openrouter",
+      "modelId": "moonshotai/kimi-k2.6:free",
+      "displayName": "Kimi K2.6 (OR free)",
+      "intelligenceRank": 3,
+      "speedRank": 9,
+      "sizeLabel": "Frontier",
+      "limits": {
+        "rpm": 20,
+        "rpd": 200,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~6M",
+      "contextWindow": 262144,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "openrouter",
+      "modelId": "nousresearch/hermes-3-llama-3.1-405b:free",
+      "displayName": "Hermes 3 405B (free)",
+      "intelligenceRank": 17,
+      "speedRank": 9,
+      "sizeLabel": "Large",
+      "limits": {
+        "rpm": 20,
+        "rpd": 200,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~6M",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": false
+    },
+    {
+      "platform": "openrouter",
+      "modelId": "nvidia/nemotron-3-nano-30b-a3b:free",
+      "displayName": "Nemotron 3 Nano 30B (free)",
+      "intelligenceRank": 23,
+      "speedRank": 9,
+      "sizeLabel": "Medium",
+      "limits": {
+        "rpm": 20,
+        "rpd": 200,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~6M",
+      "contextWindow": 262144,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": false
+    },
+    {
+      "platform": "openrouter",
+      "modelId": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "displayName": "Nemotron 3 Nano 30B Reasoning (free)",
+      "intelligenceRank": 23,
+      "speedRank": 9,
+      "sizeLabel": "Medium",
+      "limits": {
+        "rpm": 20,
+        "rpd": 200,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~6M",
+      "contextWindow": 262144,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": false
+    },
+    {
+      "platform": "openrouter",
+      "modelId": "nvidia/nemotron-3-super-120b-a12b:free",
+      "displayName": "Nemotron 3 Super 120B (free)",
+      "intelligenceRank": 22,
+      "speedRank": 9,
+      "sizeLabel": "Large",
+      "limits": {
+        "rpm": 20,
+        "rpd": 200,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~6M",
+      "contextWindow": 1000000,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "openrouter",
+      "modelId": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "displayName": "Nemotron 3 Ultra 550B (free, slow)",
+      "intelligenceRank": 7,
+      "speedRank": 11,
+      "sizeLabel": "Frontier",
+      "limits": {
+        "rpm": 20,
+        "rpd": 200,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~6M",
+      "contextWindow": 1000000,
+      "enabled": false,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "openrouter",
+      "modelId": "nvidia/nemotron-nano-12b-v2-vl:free",
+      "displayName": "Nemotron Nano 12B VL (free)",
+      "intelligenceRank": 26,
+      "speedRank": 9,
+      "sizeLabel": "Medium",
+      "limits": {
+        "rpm": 20,
+        "rpd": 200,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~6M",
+      "contextWindow": 128000,
+      "enabled": true,
+      "supportsVision": true,
+      "supportsTools": true
+    },
+    {
+      "platform": "openrouter",
+      "modelId": "nvidia/nemotron-nano-9b-v2:free",
+      "displayName": "Nemotron Nano 9B v2 (free)",
+      "intelligenceRank": 28,
+      "speedRank": 10,
+      "sizeLabel": "Medium",
+      "limits": {
+        "rpm": 20,
+        "rpd": 200,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~6M",
+      "contextWindow": 128000,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": false
+    },
+    {
+      "platform": "openrouter",
+      "modelId": "openai/gpt-oss-120b:free",
+      "displayName": "GPT-OSS 120B (free)",
+      "intelligenceRank": 6,
+      "speedRank": 9,
+      "sizeLabel": "Large",
+      "limits": {
+        "rpm": 20,
+        "rpd": 200,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~6M",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "openrouter",
+      "modelId": "openai/gpt-oss-20b:free",
+      "displayName": "GPT-OSS 20B (free)",
+      "intelligenceRank": 18,
+      "speedRank": 9,
+      "sizeLabel": "Medium",
+      "limits": {
+        "rpm": 20,
+        "rpd": 200,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~6M",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "openrouter",
+      "modelId": "openrouter/owl-alpha",
+      "displayName": "Owl Alpha (OR-house)",
+      "intelligenceRank": 5,
+      "speedRank": 9,
+      "sizeLabel": "Frontier",
+      "limits": {
+        "rpm": 20,
+        "rpd": 200,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~6M",
+      "contextWindow": 1048576,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": false
+    },
+    {
+      "platform": "openrouter",
+      "modelId": "poolside/laguna-m.1:free",
+      "displayName": "Poolside Laguna M.1 (free)",
+      "intelligenceRank": 13,
+      "speedRank": 9,
+      "sizeLabel": "Large",
+      "limits": {
+        "rpm": 20,
+        "rpd": 200,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~6M",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": false
+    },
+    {
+      "platform": "openrouter",
+      "modelId": "poolside/laguna-xs.2:free",
+      "displayName": "Poolside Laguna XS.2 (free)",
+      "intelligenceRank": 26,
+      "speedRank": 10,
+      "sizeLabel": "Medium",
+      "limits": {
+        "rpm": 20,
+        "rpd": 200,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~6M",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": false
+    },
+    {
+      "platform": "openrouter",
+      "modelId": "qwen/qwen3-coder:free",
+      "displayName": "Qwen3 Coder (free)",
+      "intelligenceRank": 2,
+      "speedRank": 9,
+      "sizeLabel": "Medium",
+      "limits": {
+        "rpm": 20,
+        "rpd": 200,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~6M",
+      "contextWindow": 1048576,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "openrouter",
+      "modelId": "qwen/qwen3-next-80b-a3b-instruct:free",
+      "displayName": "Qwen3-Next 80B (free)",
+      "intelligenceRank": 3,
+      "speedRank": 9,
+      "sizeLabel": "Large",
+      "limits": {
+        "rpm": 20,
+        "rpd": 200,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~6M",
+      "contextWindow": 262144,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    },
+    {
+      "platform": "openrouter",
+      "modelId": "z-ai/glm-4.5-air:free",
+      "displayName": "GLM-4.5 Air (free)",
+      "intelligenceRank": 8,
+      "speedRank": 9,
+      "sizeLabel": "Medium",
+      "limits": {
+        "rpm": 20,
+        "rpd": 200,
+        "tpm": null,
+        "tpd": null
+      },
+      "monthlyTokenBudget": "~6M",
+      "contextWindow": 131072,
+      "enabled": true,
+      "supportsVision": false,
+      "supportsTools": true
+    }
+  ],
+  "quirks": [
+    {
+      "slug": "cloudflare-key-format",
+      "title": "Key is account_id:token",
+      "body": "Cloudflare Workers AI authenticates with a combined credential in the form \"account_id:token\", not a bare token.",
+      "severity": "info",
+      "targets": [
+        {
+          "platform": "cloudflare",
+          "modelGlob": null
+        }
+      ]
+    },
+    {
+      "slug": "nim-gemma-hung",
+      "title": "NIM gemma route hangs",
+      "body": "The NVIDIA NIM gemma endpoint is listed but hangs (capacity starvation plus an upstream FlashAttention bug). Paused; probe with a 120s timeout before re-enabling.",
+      "severity": "blocker",
+      "targets": [
+        {
+          "platform": "nvidia",
+          "modelGlob": "*gemma*"
+        }
+      ]
+    },
+    {
+      "slug": "nvidia-rate-limited",
+      "title": "Recurring free, 40 RPM, eval-only ToS",
+      "body": "NVIDIA NIM replaced its depleting trial credits with a recurring per-account rate limit (40 RPM default, varies by model), verified June 2026. The trial ToS still scopes usage to evaluation/prototyping, not production.",
+      "severity": "info",
+      "targets": [
+        {
+          "platform": "nvidia",
+          "modelGlob": null
+        }
+      ]
+    },
+    {
+      "slug": "or-free-cap-account-wide",
+      "title": "Daily :free cap is account-wide",
+      "body": "OpenRouter’s :free daily cap (50/day, or 1000/day once you have ever bought $10 of credits) is shared across ALL :free models on the account, not per model. Per-row rpd values here are therefore optimistic; the router’s cooldown handling absorbs the shared 429s.",
+      "severity": "info",
+      "targets": [
+        {
+          "platform": "openrouter",
+          "modelGlob": "*:free"
+        }
+      ]
+    },
+    {
+      "slug": "or-ultra-hangs",
+      "title": "OpenRouter ultra route hangs",
+      "body": "nemotron-3-ultra (550B) on OpenRouter takes 180s+ even on trivial prompts (heavily congested), so its OR row is seeded disabled. Use the OpenCode Zen route instead.",
+      "severity": "warning",
+      "targets": [
+        {
+          "platform": "openrouter",
+          "modelGlob": "*nemotron-3-ultra*"
+        }
+      ]
+    }
+  ],
+  "_contentHash": "sha256:d174ac0e7ce6b5dfa45857821d5377ac613da505ad8d6fdb887a8bd11f254d94"
+}

@@ -1,0 +1,36 @@
+# FreeLLMAPI as an OmniRoute add-on (free-tier provider pool behind OmniRoute).
+# See DEPLOY_OMNIROUTE.md for the full runbook.
+#
+# OmniRoute and this container must share the external `omniroute-net`
+# network so OmniRoute can reach this service by name (http://freellmapi:3001).
+# Create the network once if OmniRoute didn't already:
+#   docker network create omniroute-net
+#
+# The container itself always listens on port 3001 (Dockerfile PORT=3001 /
+# EXPOSE 3001); only the host-side published port is 3010, bound to loopback
+# so the dashboard/API is reachable from this machine only.
+#
+# Catalog sync needs outbound HTTPS from the container (it polls the signed
+# free-tier catalog on Cloudflare Pages — see CATALOG_BASE_URL in .env.addon).
+
+services:
+  freellmapi:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - .env.addon
+    ports:
+      - "127.0.0.1:3010:3001"
+    volumes:
+      - freellmapi-data:/app/server/data
+    networks:
+      - omniroute-net
+
+# Use FREELLMAPI_DATA_VOLUME in the Compose environment to select an existing volume.
+volumes:
+  freellmapi-data:
+    name: ${FREELLMAPI_DATA_VOLUME:-freellmapi-data}
+
+networks:
+  omniroute-net:
+    external: true
