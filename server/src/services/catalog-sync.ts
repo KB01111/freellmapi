@@ -1166,8 +1166,13 @@ function applyCatalogInner(db: Db, catalog: Catalog): NonNullable<SyncResult['co
  * `force` skips the `since` short-circuit — used by the manual
  * POST /api/premium/sync "check for updates now" path. This fork's catalog
  * endpoint is public, so no license credential is attached to the request.
+ *
+ * Serialized through `syncCatalogChain` below: overlapping callers (the
+ * scheduler plus a manual POST /api/premium/sync, say) queue instead of
+ * racing, so fetch+apply are atomic with respect to other syncs and an
+ * older catalog fetched slowly cannot land after a newer one.
  */
-export async function syncCatalog(force = false): Promise<SyncResult> {
+async function syncCatalogOnce(force = false): Promise<SyncResult> {
   const db = getDb();
   const applied = getSetting(SETTING_APPLIED_VERSION);
 
@@ -1214,7 +1219,20 @@ export async function syncCatalog(force = false): Promise<SyncResult> {
       return { ok: true, action: 'skipped_older', version: catalog.version, tier: catalog.tier };
     }
 
-    const sameAsApplied = applied === catalog.version && getSetting(SETTING_APPLIED_TIER) === catalog.tier;
+    // Recheck immediately before applying: another path (a queued sync has
+    // already applied by the time this one runs, but a boot re-apply or a
+    // concurrent applier could have moved us forward during the fetch) may
+    // have applied a NEWER catalog while this fetch was in flight. Never let
+    // an older signed catalog overwrite a newer applied one — same string
+    // compare as the MIN_CATALOG_VERSION floor above.
+    const currentApplied = getSetting(SETTING_APPLIED_VERSION);
+    if (currentApplied && catalog.version < currentApplied) {
+      setSetting(SETTING_LAST_SYNC_MS, String(Date.now()));
+      setSetting(SETTING_LAST_ERROR, '');
+      return { ok: true, action: 'skipped_older', version: catalog.version, tier: catalog.tier };
+    }
+
+    const sameAsApplied = currentApplied === catalog.version && getSetting(SETTING_APPLIED_TIER) === catalog.tier;
     if (!sameAsApplied) {
       const counts = applyCatalog(db, catalog);
       setSetting(SETTING_APPLIED_VERSION, catalog.version);
@@ -1246,6 +1264,27 @@ export async function syncCatalog(force = false): Promise<SyncResult> {
     setSetting(SETTING_LAST_ERROR, message);
     return { ok: false, action: 'error', detail: message };
   }
+}
+
+/**
+ * Module-level promise chain serializing syncCatalog executions. Each call
+ * waits for the previous one to settle (successfully or not) before its own
+ * fetch+apply starts, so concurrent syncs cannot finish out of order.
+ */
+let syncCatalogChain: Promise<unknown> = Promise.resolve();
+
+export function syncCatalog(force = false): Promise<SyncResult> {
+  const run = syncCatalogChain.then(
+    () => syncCatalogOnce(force),
+    () => syncCatalogOnce(force),
+  );
+  // Keep the chain alive for the next caller whatever this run does; the
+  // caller still sees this run's own result/rejection via `run`.
+  syncCatalogChain = run.then(
+    () => undefined,
+    () => undefined,
+  );
+  return run;
 }
 
 /** Raw response from the catalog service's license activation endpoint. */

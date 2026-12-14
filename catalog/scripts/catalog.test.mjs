@@ -19,6 +19,7 @@ import { fileURLToPath } from 'node:url';
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const MERGE = path.join(SCRIPT_DIR, 'merge-and-validate.mjs');
 const SIGN = path.join(SCRIPT_DIR, 'sign-catalog.mjs');
+const VERIFY = path.join(SCRIPT_DIR, 'verify-catalog.mjs');
 const INIT_KEYS = path.join(SCRIPT_DIR, 'init-keys.mjs');
 const DISCOVER = path.join(SCRIPT_DIR, 'discover.mjs');
 const DATE = '2026.12.13';
@@ -264,6 +265,46 @@ test('sign fails loudly without a key', (t) => {
   const res = spawnSync(process.execPath, [SIGN, '--latest', path.join(dir, 'latest'), '--headers', path.join(dir, '_headers')], { encoding: 'utf8', env });
   assert.equal(res.status, 1);
   assert.match(res.stderr, /CATALOG_SIGNING_PRIVATE_KEY/);
+});
+
+test('verify-catalog passes with matching pinned key and fails with wrong pinned key', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'freellmapi-catalog-test-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+
+  const distDir = path.join(dir, 'dist');
+  fs.mkdirSync(path.join(distDir, 'v1'), { recursive: true });
+  fs.writeFileSync(
+    path.join(distDir, 'v1', 'latest'),
+    JSON.stringify({ version: DATE, generatedAt: '2026-12-13T00:00:00.000Z', tier: 'live', models: [], quirks: [] }),
+  );
+
+  const { publicKey, privateKey } = crypto.generateKeyPairSync('ed25519');
+  const privatePem = privateKey.export({ type: 'pkcs8', format: 'pem' });
+  const sign = spawnSync(process.execPath, [SIGN, '--out-dir', distDir], {
+    encoding: 'utf8',
+    env: { ...process.env, CATALOG_SIGNING_PRIVATE_KEY: privatePem.replace(/\n/g, '\\n') },
+  });
+  assert.equal(sign.status, 0, sign.stderr);
+
+  const pinnedFor = (key) => {
+    const pem = key.export({ type: 'spki', format: 'pem' });
+    const pinnedPath = path.join(dir, `pinned-${Math.random().toString(36).slice(2)}.ts`);
+    fs.writeFileSync(pinnedPath, 'const PINNED_CATALOG_PUBKEY = `' + pem + '`;\n');
+    return pinnedPath;
+  };
+  const runVerify = (pinnedSource) => spawnSync(process.execPath, [
+    VERIFY, '--pinned-source', pinnedSource, '--dist-dir', distDir,
+  ], { encoding: 'utf8' });
+
+  const ok = runVerify(pinnedFor(publicKey));
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.match(ok.stdout, /signature verified/);
+
+  const wrong = crypto.generateKeyPairSync('ed25519');
+  const bad = runVerify(pinnedFor(wrong.publicKey));
+  assert.notEqual(bad.status, 0, 'wrong pinned pubkey must fail verification');
+  assert.match(bad.stderr, /verification FAILED/);
+  assert.ok(!bad.stderr.includes('PRIVATE KEY'), 'verify must not print key material');
 });
 
 test('init-keys --dry-run writes nothing and prints no private key', (t) => {

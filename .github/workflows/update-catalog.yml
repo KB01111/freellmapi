@@ -1,11 +1,11 @@
-name: Update live catalog
+name: Update free-tier catalog
 
 # Publishes the signed free-tier catalog (dist/v1/latest + dist/_headers) to
 # Cloudflare Pages (project: freellmapi-catalog, served at
 # https://freellmapi-catalog.pages.dev/v1/latest) every 6 hours, and whenever
 # a human edits catalog/overrides.json.
 #
-# Ordering invariant: discover -> merge/validate -> sign -> test -> commit-back
+# Ordering invariant: discover -> merge/validate -> sign -> verify-pinned -> test -> commit-back
 # -> deploy. Commit-back happens BEFORE deploy but only after the test step
 # has passed, and the deploy step runs only if commit-back succeeded — so the
 # committed baseline always describes a catalog that verified locally
@@ -50,14 +50,14 @@ jobs:
   update:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-          cache: npm
 
       # Presence-only check (never prints the secret). Before the maintainer
       # has configured CATALOG_SIGNING_PRIVATE_KEY, a push touching
@@ -106,6 +106,14 @@ jobs:
           CATALOG_SIGNING_PRIVATE_KEY: ${{ secrets.CATALOG_SIGNING_PRIVATE_KEY }}
         run: node catalog/scripts/sign-catalog.mjs
 
+      # The test step below round-trips with a throwaway keypair, so it
+      # cannot catch a signing secret that mismatches the public key pinned
+      # in server/src/services/catalog-sync.ts. Verify the real signed
+      # artifact against that pinned key before commit-back/deploy.
+      - name: Verify catalog signature against pinned public key
+        if: steps.signing.outputs.present == 'true' || github.event_name != 'push'
+        run: node catalog/scripts/verify-catalog.mjs
+
       - name: Test merge + signature round-trip
         run: node --test catalog/scripts/catalog.test.mjs
 
@@ -115,11 +123,16 @@ jobs:
       # absorbs a human push landing mid-run; never force-push.
       - name: Commit back updated baseline
         if: steps.signing.outputs.present == 'true' || github.event_name != 'push'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if git diff --quiet -- catalog/baseline.json; then
             echo "Baseline unchanged; nothing to commit."
             exit 0
           fi
+          # Checkout runs with persist-credentials: false, so authenticate
+          # push/fetch for this ephemeral runner only (token is masked).
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add catalog/baseline.json
@@ -137,7 +150,7 @@ jobs:
 
       - name: Deploy catalog to Cloudflare Pages
         if: steps.signing.outputs.present == 'true' || github.event_name != 'push'
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd # v3.15.0
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

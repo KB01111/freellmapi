@@ -104,9 +104,13 @@ Fresh installs use the default volume name `freellmapi-data`.
 Notes:
 
 - The 5–8s `PROVIDER_TIMEOUT_<PLATFORM>` settings in `.env.addon` bound the
-  wait for headers on streaming requests. The first body read can wait
-  another 30s with the template's stall watchdog. Restart the container
-  after changing these settings.
+  wait for headers on streaming requests. The first body read's budget is
+  `max(PROVIDER_TIMEOUT_<PLATFORM>, PROVIDER_STREAM_STALL_TIMEOUT_MS)`, so
+  with the template's 8000ms stall watchdog the silent-upstream window is
+  at most 8s per attempt (the stall watchdog still aborts mid-stream
+  silence after the first byte). Raise the stall timeout toward 30000+
+  only if long reasoning pauses get cut, accepting slower failover.
+  Restart the container after changing these settings.
 - Catalog sync needs **outbound HTTPS** from the container; an air-gapped host will quietly
   keep the bundled catalog. Legacy declarative `license` entries are ignored.
 - Host port 3010 is loopback-only; the container still listens on 3001.
@@ -165,9 +169,12 @@ In OmniRoute, add a custom **OpenAI-compatible** provider:
   template's configured providers. Budget each streaming attempt for the
   header wait plus the first read (`max(chat timeout, stall timeout)` when
   both are nonzero), and leave time for the successful response. With the
-  template, each attempt can take up to 38s before its first read times out.
-  Increase the outer timeout for longer chains, providers with higher
-  timeouts, or longer responses.
+  template (chat timeouts 5–8s, stall 8000ms), the silent-upstream window
+  is at most 8s per attempt — up to ~16s per attempt to a first-byte
+  timeout (late headers plus the floored first read) — so the outer
+  OmniRoute timeout just needs to cover the attempts in the chain plus
+  the successful response. Increase the outer timeout for longer chains,
+  providers with higher timeouts, or longer responses.
 
 <!-- /coderabbit-ai-generated:v1 -->
 - **Retries:** 0–1 (retries belong to the add-on's chains, not OmniRoute re-rolls).
@@ -199,5 +206,5 @@ same request via OmniRoute using model `free-fast` to prove the full path.
 | Catalog sync signature errors in `/premium` or logs | Public-key mismatch after rotation: `CATALOG_PUBKEY` in `.env.addon` must be the single-line `\n`-escaped PEM matching `CATALOG_SIGNING_PRIVATE_KEY`, or unset it to use the pinned default. Missing `x-catalog-signature` header means you're not hitting the signed catalog URL. |
 | Empty models / chains refuse ("no enabled models") | No provider keys added in the dashboard (step 6.2), models not enabled, or the profile chains are empty. GH discovery keys (step 2) do not enable models. |
 | Catalog deploy job fails in Actions | Missing/incorrect `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` / `CATALOG_SIGNING_PRIVATE_KEY` secrets, or Pages token lacks the Pages edit permission. |
-| Requests time out on a provider | Raise that platform's `PROVIDER_TIMEOUT_<PLATFORM>` in `.env.addon` (e.g. NVIDIA long-prompt prefill) and restart; if streams die mid-answer, raise `PROVIDER_STREAM_STALL_TIMEOUT_MS` toward 90000. |
+| Requests time out on a provider | Raise that platform's `PROVIDER_TIMEOUT_<PLATFORM>` in `.env.addon` (e.g. NVIDIA long-prompt prefill) and restart; if streams die mid-answer from silence after the first byte, raise `PROVIDER_STREAM_STALL_TIMEOUT_MS` — toward 30000+ only if long reasoning pauses get cut, accepting slower failover, since the first-read budget is `max(chat timeout, stall timeout)`. |
 | OmniRoute can't reach `http://freellmapi:3001` | Both containers must be on external network `omniroute-net`; check `docker network inspect omniroute-net`. |

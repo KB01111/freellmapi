@@ -1,6 +1,7 @@
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
+import crypto from 'node:crypto';
 import { initDb, getDb, setSetting, getSetting } from '../../db/index.js';
-import { applyCatalog, reapplyCachedCatalog, MIN_CATALOG_VERSION } from '../../services/catalog-sync.js';
+import { applyCatalog, reapplyCachedCatalog, syncCatalog, MIN_CATALOG_VERSION } from '../../services/catalog-sync.js';
 import { runMigrationsSync } from '../../db/migrate/runner.js';
 import {
   getCatalogModelTombstone,
@@ -942,5 +943,92 @@ describe('applyCatalog: decisionModels', () => {
     expect(decisionRows().map(r => r.model_id)).toContain('my-decider');
     applyCatalog(getDb(), decisionCatalog([]));
     expect(decisionRows().map(r => r.model_id)).toEqual(['my-decider']);
+  });
+});
+
+// syncCatalog must not let overlapping calls finish out of order: a slow
+// fetch returning an older catalog landing after a newer one would roll
+// the applied catalog back. Syncs are serialized, and the fetched version
+// is rechecked against the applied version immediately before applying.
+describe('syncCatalog concurrency', () => {
+  beforeAll(() => {
+    process.env.ENCRYPTION_KEY = '0'.repeat(64);
+    initDb(':memory:');
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    delete process.env.CATALOG_PUBKEY;
+  });
+
+  function signedResponse(catalog: AnyCatalog, privateKey: crypto.KeyObject): Response {
+    const body = JSON.stringify(catalog);
+    const signature = crypto.sign(null, Buffer.from(body, 'utf8'), privateKey).toString('base64');
+    return new Response(body, { status: 200, headers: { 'x-catalog-signature': signature } });
+  }
+
+  function testKeypair(): crypto.KeyObject {
+    const { publicKey, privateKey } = crypto.generateKeyPairSync('ed25519');
+    process.env.CATALOG_PUBKEY = publicKey.export({ type: 'spki', format: 'pem' }).toString();
+    return privateKey;
+  }
+
+  function catalogAt(version: string): AnyCatalog {
+    return { ...catalogOf(existingAsCatalogModels()), version };
+  }
+
+  it('serializes overlapping syncs so a slower older fetch cannot overwrite a newer one', async () => {
+    const privateKey = testKeypair();
+    const older = catalogAt('2099.03.03');
+    const newer = catalogAt('2099.04.04');
+    setSetting('catalog_applied_version', '2099.01.01');
+    setSetting('catalog_applied_tier', 'live');
+
+    let releaseFirst!: () => void;
+    const firstGate = new Promise<void>((resolve) => {
+      releaseFirst = resolve;
+    });
+    let calls = 0;
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+      calls++;
+      if (calls === 1) {
+        await firstGate;
+        return signedResponse(older, privateKey);
+      }
+      return signedResponse(newer, privateKey);
+    });
+
+    const first = syncCatalog(true);
+    const second = syncCatalog(true);
+
+    // The second sync must not even start its fetch while the first is in
+    // flight; without serialization it would fetch (and apply) immediately.
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    releaseFirst();
+    const [firstResult, secondResult] = await Promise.all([first, second]);
+    expect(firstResult).toMatchObject({ ok: true, action: 'applied', version: older.version });
+    expect(secondResult).toMatchObject({ ok: true, action: 'applied', version: newer.version });
+    expect(getSetting('catalog_applied_version')).toBe(newer.version);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('skips a fetched catalog that became older than the applied version during the fetch', async () => {
+    const privateKey = testKeypair();
+    const fetched = catalogAt('2099.05.05');
+    setSetting('catalog_applied_version', '2099.01.01');
+    setSetting('catalog_applied_tier', 'live');
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+      // A newer catalog got applied while this fetch was in flight.
+      setSetting('catalog_applied_version', '2099.06.06');
+      setSetting('catalog_applied_tier', 'live');
+      return signedResponse(fetched, privateKey);
+    });
+
+    const result = await syncCatalog(true);
+    expect(result).toMatchObject({ ok: true, action: 'skipped_older', version: fetched.version });
+    expect(getSetting('catalog_applied_version')).toBe('2099.06.06');
   });
 });

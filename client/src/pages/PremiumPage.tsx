@@ -97,7 +97,13 @@ export default function PremiumPage() {
                   aria-hidden="true"
                   className={`inline-block size-2 rounded-full ${hasError ? 'bg-destructive' : live ? 'bg-emerald-500' : 'bg-muted-foreground/40'}`}
                 />
-                <span className="text-sm font-medium">{live ? t('premium.liveFeed') : t('premium.monthlySnapshot')}</span>
+                <span className="text-sm font-medium">
+                  {catalog.appliedVersion == null
+                    ? t('premium.bundled')
+                    : live
+                      ? t('premium.liveFeed')
+                      : t('premium.monthlySnapshot')}
+                </span>
                 <Badge variant="outline" className="font-mono text-[11px]">
                   {catalog.appliedVersion ?? t('premium.bundled')}
                 </Badge>
